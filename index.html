@@ -215,8 +215,57 @@ function checkAccess(){
    Cuota: ${money(fee)}<br>
    Pagado: ${money(paid)}<br>
    <span class="amount">Debe: ${money(debt)}</span>
+   <button onclick="quickPay('${s.id}')">Registrar pago de este socio</button>
   </div>`;
-}function renderStudents(){
+}
+
+async function quickPay(studentId){
+ const period=periodNow();
+ const fee=getRate(
+  students.find(s=>s.id===studentId).days_per_week,
+  period
+ );
+ const paid=paidFor(studentId,period);
+ const debt=Math.max(0,fee-paid);
+
+ if(debt<=0){
+  alert("El socio ya está al día.");
+  return;
+ }
+
+ const value=prompt("Saldo pendiente: "+money(debt)+"\n¿Cuánto dinero recibiste?");
+ if(value===null)return;
+
+ const amount=Number(value);
+ if(!Number.isInteger(amount)||amount<=0){
+  alert("Ingresá un importe válido.");
+  return;
+ }
+
+ const method=prompt("Medio de pago: efectivo o transferencia");
+ if(method===null)return;
+
+ const {data:{user}}=await db.auth.getUser();
+
+ const {error}=await db.from("payments").insert({
+  student_id:studentId,
+  period_month:period+"-01",
+  amount,
+  payment_method:method,
+  created_by:user.id
+ });
+
+ if(error){
+  alert("Error registrando pago: "+error.message);
+  return;
+ }
+
+ alert("Pago registrado correctamente.");
+ await loadData();
+ checkAccess();
+}
+
+function renderStudents(){
  const q=document.getElementById("search").value.toLowerCase().trim();
  const box=document.getElementById("studentsList");
  box.innerHTML="";
