@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZEUS GYM | Gestión</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial,sans-serif;background:#f1f3f6;margin:0;color:#202735}
+header{background:#151b29;color:white;padding:20px}
+main{max-width:850px;margin:20px auto;padding:15px}
+.card{background:white;padding:18px;border-radius:12px;margin:14px 0;box-shadow:0 2px 8px #0001}
+input,select,button{box-sizing:border-box;width:100%;padding:12px;margin:6px 0;border:1px solid #ccd2dc;border-radius:7px;font-size:16px}
+button{background:#17243b;color:white;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#536174}
+button.danger{background:#a83232;width:auto;padding:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1;min-width:130px}
+.small{color:#687386;font-size:13px}
+.hidden{display:none}
+.item{border-top:1px solid #ddd;padding:12px 0}
+.amount{font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+<h2>ZEUS GYM</h2>
+<div>Gestión de socios y pagos</div>
+</header>
+<main>
+<section id="login" class="card">
+<h3>Iniciar sesión</h3>
+<input id="email" type="email" placeholder="Correo electrónico">
+<input id="password" type="password" placeholder="Contraseña">
+<button onclick="login()">Ingresar</button>
+<p id="loginMsg" class="small"></p>
+</section>
+
+<section id="app" class="hidden">
+<div class="card">
+<div class="row">
+<div><b id="welcome"></b></div>
+<div><button class="secondary" onclick="logout()">Cerrar sesión</button></div>
+</div>
+</div>
+
+<div class="card">
+<h3>Nuevo socio</h3>
+<input id="name" placeholder="Nombre y apellido">
+<input id="phone" placeholder="Teléfono (opcional)">
+<label>Días por semana</label>
+<select id="days">
+<option value="1">1 día - $28.000</option>
+<option value="2">2 días - $29.000</option>
+<option value="3" selected>3 días - $30.000</option>
+<option value="4">4 días - $31.000</option>
+<option value="5">5 días - $32.000</option>
+</select>
+<button onclick="addStudent()">Guardar socio</button>
+<p id="studentMsg" class="small"></p>
+</div>
+
+<div class="card">
+<h3>Registrar pago</h3>
+<select id="payStudent"><option value="">Seleccionar socio</option></select>
+<label>Mes que abona</label>
+<input id="period" type="month">
+<label>Importe recibido ($)</label>
+<input id="amount" type="number" min="1" placeholder="Importe del pago">
+<input id="method" placeholder="Medio de pago (efectivo, transferencia...)">
+<button onclick="addPayment()">Registrar pago</button>
+<p id="paymentMsg" class="small"></p>
+</div>
+
+<div class="card">
+<h3>Socios</h3>
+<input id="search" placeholder="Buscar socio..." oninput="renderStudents()">
+<div id="studentsList"></div>
+</div>
+
+<div class="card">
+<h3>Historial de pagos</h3>
+<div id="paymentsList"></div>
+</div>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://hsvkidbfdrwyrwqjbvww.supabase.co";
+const SUPABASE_KEY = "sb_publishable_DWfHVnNZ4mVDEg6qLFa9aQ_T-PWfrlX";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let students = [];
+let payments = [];
+let rates = [];
+
+const money = n => "$" + Number(n||0).toLocaleString("es-AR");
+const periodNow = () => new Date().toISOString().slice(0,7);
+document.getElementById("period").value = periodNow();
+
+function safe(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("loginMsg");
+ msg.textContent="Ingresando...";
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){msg.textContent="No se pudo ingresar: "+error.message;return;}
+ await startApp();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("login").classList.remove("hidden");
+}
+
+async function startApp(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user)return;
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("welcome").textContent="Sesión: "+user.email;
+ await loadData();
+}
+
+async function loadData(){
+ const [s,p,r]=await Promise.all([
+  db.from("students").select("*").order("full_name"),
+  db.from("payments").select("*").order("paid_at",{ascending:false}),
+  db.from("fee_rates").select("*").order("valid_from",{ascending:false})
+ ]);
+ if(s.error||p.error||r.error){
+  alert("Error cargando datos: "+(s.error||p.error||r.error).message);
+  return;
+ }
+ students=s.data||[];
+ payments=p.data||[];
+ rates=r.data||[];
+ renderStudents();
+ renderPayments();
+ fillStudentSelect();
+}
+
+async function addStudent(){
+ const full_name=document.getElementById("name").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+ const days_per_week=Number(document.getElementById("days").value);
+ if(!full_name){alert("Ingresá el nombre del socio.");return;}
+ const {error}=await db.from("students").insert({full_name,phone,days_per_week});
+ if(error){alert("Error: "+error.message);return;}
+ document.getElementById("name").value="";
+ document.getElementById("phone").value="";
+ document.getElementById("studentMsg").textContent="Socio guardado correctamente.";
+ await loadData();
+}
+
+function getRate(days,period){
+ const date=period+"-01";
+ const rate=rates.find(r=>r.days_per_week===days && r.valid_from<=date);
+ if(rate)return rate.monthly_amount;
+ return [0,28000,29000,30000,31000,32000][days];
+}
+
+function paidFor(studentId,period){
+ return payments.filter(p=>p.student_id===studentId && p.period_month===period+"-01" && p.status==="active")
+ .reduce((sum,p)=>sum+Number(p.amount),0);
+}
+
+function fillStudentSelect(){
+ const sel=document.getElementById("payStudent");
+ sel.innerHTML='<option value="">Seleccionar socio</option>';
+ students.filter(s=>s.active).forEach(s=>{
+  sel.innerHTML+=`<option value="${s.id}">${safe(s.full_name)} (${safe(s.code)})</option>`;
+ });
+}
+
+function renderStudents(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const box=document.getElementById("studentsList");
+ box.innerHTML="";
+ students.filter(s=>s.full_name.toLowerCase().includes(q)||s.code.toLowerCase().includes(q))
+ .forEach(s=>{
+  const period=periodNow();
+  const fee=getRate(s.days_per_week,period);
+  const paid=paidFor(s.id,period);
+  const debt=Math.max(0,fee-paid);
+  box.innerHTML+=`<div class="item">
+  <b>${safe(s.full_name)}</b> ${s.active?"":"(Inactivo)"}<br>
+  <span class="small">Código: ${safe(s.code)} · ${s.days_per_week} días por semana</span><br>
+  Cuota: ${money(fee)} · Pagado: ${money(paid)}<br>
+  <span class="amount">Saldo pendiente: ${money(debt)}</span>
+  </div>`;
+ });
+}
+
+async function addPayment(){
+ const student_id=document.getElementById("payStudent").value;
+ const period=document.getElementById("period").value;
+ const amount=Number(document.getElementById("amount").value);
+ const payment_method=document.getElementById("method").value.trim();
+ if(!student_id||!period||!Number.isInteger(amount)||amount<=0){
+  alert("Seleccioná socio, mes e importe válido.");return;
+ }
+ const {data:{user}}=await db.auth.getUser();
+ const {error}=await db.from("payments").insert({
+  student_id,period_month:period+"-01",amount,payment_method,
+  created_by:user.id
+ });
+ if(error){alert("Error registrando pago: "+error.message);return;}
+ document.getElementById("amount").value="";
+ document.getElementById("method").value="";
+ document.getElementById("paymentMsg").textContent="Pago registrado correctamente.";
+ await loadData();
+}
+
+function renderPayments(){
+ const box=document.getElementById("paymentsList");
+ box.innerHTML="";
+ payments.forEach(p=>{
+  const s=students.find(x=>x.id===p.student_id);
+  box.innerHTML+=`<div class="item">
+  <b>${safe(s?.full_name||"Socio")}</b> · ${safe(p.period_month)}<br>
+  ${money(p.amount)} · ${safe(p.paid_at)} · ${safe(p.payment_method||"Sin medio indicado")}
+  ${p.status==="active"
+   ? `<button class="danger" onclick="cancelPayment('${p.id}')">Anular</button>`
+   : `<span class="small">ANULADO</span>`}
+  </div>`;
+ });
+}
+
+async function cancelPayment(id){
+ if(!confirm("¿Seguro que querés anular este pago?"))return;
+ const {data:{user}}=await db.auth.getUser();
+ const {error}=await db.from("payments").update({
+  status:"cancelled",cancelled_at:new Date().toISOString(),
+  cancelled_by:user.id,cancellation_reason:"Anulación desde la aplicación"
+ }).eq("id",id);
+ if(error){alert("No se pudo anular: "+error.message);return;}
+ await loadData();
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+ }
+});
+
+db.auth.getSession().then(({data})=>{
+ if(data.session)startApp();
+});
+</script>
+</body>
+</html>
