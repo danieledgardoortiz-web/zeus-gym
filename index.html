@@ -21,6 +21,7 @@ button.danger{background:#a83232;width:auto;padding:8px}
 .hidden{display:none}
 .item{border-top:1px solid #ddd;padding:12px 0}
 .amount{font-weight:bold}
+.status{font-weight:bold}
 </style>
 </head>
 <body>
@@ -74,8 +75,8 @@ button.danger{background:#a83232;width:auto;padding:8px}
 </div>
 
 <div class="card">
-<h3>Socios</h3>
-<input id="search" placeholder="Buscar socio..." oninput="renderStudents()">
+<h3>Buscar socio</h3>
+<input id="search" placeholder="Nombre o código de socio..." oninput="renderStudents()">
 <div id="studentsList"></div>
 </div>
 
@@ -96,7 +97,11 @@ let payments = [];
 let rates = [];
 
 const money = n => "$" + Number(n||0).toLocaleString("es-AR");
-const periodNow = () => new Date().toISOString().slice(0,7);
+const periodNow = () => {
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+};
+
 document.getElementById("period").value = periodNow();
 
 function safe(s){
@@ -180,20 +185,30 @@ function fillStudentSelect(){
 }
 
 function renderStudents(){
- const q=document.getElementById("search").value.toLowerCase();
+ const q=document.getElementById("search").value.toLowerCase().trim();
  const box=document.getElementById("studentsList");
  box.innerHTML="";
- students.filter(s=>s.full_name.toLowerCase().includes(q)||s.code.toLowerCase().includes(q))
- .forEach(s=>{
+
+ students.filter(s=>
+  s.full_name.toLowerCase().includes(q)||
+  s.code.toLowerCase().includes(q)
+ ).forEach(s=>{
   const period=periodNow();
   const fee=getRate(s.days_per_week,period);
   const paid=paidFor(s.id,period);
   const debt=Math.max(0,fee-paid);
+
+  const lastPayment=payments
+   .filter(p=>p.student_id===s.id && p.status==="active")
+   .sort((a,b)=>b.paid_at.localeCompare(a.paid_at))[0];
+
   box.innerHTML+=`<div class="item">
-  <b>${safe(s.full_name)}</b> ${s.active?"":"(Inactivo)"}<br>
-  <span class="small">Código: ${safe(s.code)} · ${s.days_per_week} días por semana</span><br>
-  Cuota: ${money(fee)} · Pagado: ${money(paid)}<br>
-  <span class="amount">Saldo pendiente: ${money(debt)}</span>
+   <b>${safe(s.full_name)}</b> ${s.active?"":"(Inactivo)"}<br>
+   <span class="small">Código: ${safe(s.code)}</span><br>
+   <span class="small">${s.days_per_week} días por semana</span><br>
+   Cuota: ${money(fee)} · Pagado: ${money(paid)}<br>
+   <span class="amount">Saldo pendiente: ${money(debt)}</span><br>
+   <span class="small">Último pago: ${lastPayment?safe(lastPayment.paid_at):"Sin pagos registrados"}</span>
   </div>`;
  });
 }
