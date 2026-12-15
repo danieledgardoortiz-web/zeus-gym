@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -28,6 +29,7 @@ button.danger{background:#a83232;width:auto;padding:8px}
 <h2>ZEUS GYM</h2>
 <div>Gestión de socios y pagos</div>
 </header>
+
 <main>
 <section id="login" class="card">
 <h3>Iniciar sesión</h3>
@@ -59,6 +61,32 @@ button.danger{background:#a83232;width:auto;padding:8px}
 </select>
 <button onclick="addStudent()">Guardar socio</button>
 <p id="studentMsg" class="small"></p>
+</div>
+
+<div class="card">
+<h3>Administrar cuotas</h3>
+<p class="small">Los nuevos importes se aplicarán desde el mes elegido.</p>
+
+<label>Desde qué mes rigen los nuevos valores</label>
+<input id="ratePeriod" type="month" onchange="fillRateInputs()">
+
+<label>1 día por semana ($)</label>
+<input id="rate1" type="number" min="1">
+
+<label>2 días por semana ($)</label>
+<input id="rate2" type="number" min="1">
+
+<label>3 días por semana ($)</label>
+<input id="rate3" type="number" min="1">
+
+<label>4 días por semana ($)</label>
+<input id="rate4" type="number" min="1">
+
+<label>5 días por semana ($)</label>
+<input id="rate5" type="number" min="1">
+
+<button onclick="saveRates()">Guardar nuevas cuotas</button>
+<p id="rateMsg" class="small"></p>
 </div>
 
 <div class="card">
@@ -102,6 +130,7 @@ let payments = [];
 let rates = [];
 
 const money = n => "$" + Number(n||0).toLocaleString("es-AR");
+
 const periodNow = () => {
  const d=new Date();
  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
@@ -117,9 +146,16 @@ async function login(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
  const msg=document.getElementById("loginMsg");
+
  msg.textContent="Ingresando...";
+
  const {error}=await db.auth.signInWithPassword({email,password});
- if(error){msg.textContent="No se pudo ingresar: "+error.message;return;}
+
+ if(error){
+  msg.textContent="No se pudo ingresar: "+error.message;
+  return;
+ }
+
  await startApp();
 }
 
@@ -131,10 +167,13 @@ async function logout(){
 
 async function startApp(){
  const {data:{user}}=await db.auth.getUser();
+
  if(!user)return;
+
  document.getElementById("login").classList.add("hidden");
  document.getElementById("app").classList.remove("hidden");
  document.getElementById("welcome").textContent="Sesión: "+user.email;
+
  await loadData();
 }
 
@@ -144,13 +183,18 @@ async function loadData(){
   db.from("payments").select("*").order("paid_at",{ascending:false}),
   db.from("fee_rates").select("*").order("valid_from",{ascending:false})
  ]);
+
  if(s.error||p.error||r.error){
   alert("Error cargando datos: "+(s.error||p.error||r.error).message);
   return;
  }
+
  students=s.data||[];
  payments=p.data||[];
  rates=r.data||[];
+
+ fillRateInputs();
+ fillDaysSelect();
  renderStudents();
  renderPayments();
  fillStudentSelect();
@@ -160,30 +204,133 @@ async function addStudent(){
  const full_name=document.getElementById("name").value.trim();
  const phone=document.getElementById("phone").value.trim();
  const days_per_week=Number(document.getElementById("days").value);
- if(!full_name){alert("Ingresá el nombre del socio.");return;}
- const {error}=await db.from("students").insert({full_name,phone,days_per_week});
- if(error){alert("Error: "+error.message);return;}
+
+ if(!full_name){
+  alert("Ingresá el nombre del socio.");
+  return;
+ }
+
+ const {error}=await db.from("students").insert({
+  full_name,phone,days_per_week
+ });
+
+ if(error){
+  alert("Error: "+error.message);
+  return;
+ }
+
  document.getElementById("name").value="";
  document.getElementById("phone").value="";
  document.getElementById("studentMsg").textContent="Socio guardado correctamente.";
+
  await loadData();
 }
 
 function getRate(days,period){
  const date=period+"-01";
- const rate=rates.find(r=>r.days_per_week===days && r.valid_from<=date);
+
+ const rate=rates.find(r=>
+  r.days_per_week===days && r.valid_from<=date
+ );
+
  if(rate)return rate.monthly_amount;
+
  return [0,28000,29000,30000,31000,32000][days];
 }
 
+function nextMonth(){
+ const d=new Date();
+ d.setDate(1);
+ d.setMonth(d.getMonth()+1);
+
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+}
+
+function fillRateInputs(){
+ const period=document.getElementById("ratePeriod");
+
+ if(!period.value)period.value=nextMonth();
+
+ for(let day=1;day<=5;day++){
+  document.getElementById("rate"+day).value=getRate(day,period.value);
+ }
+}
+
+async function saveRates(){
+ const period=document.getElementById("ratePeriod").value;
+ const msg=document.getElementById("rateMsg");
+
+ if(!period){
+  msg.textContent="Elegí desde qué mes rigen los valores.";
+  return;
+ }
+
+ if(period<=periodNow()){
+  msg.textContent="Elegí un mes futuro.";
+  return;
+ }
+
+ const values=[];
+
+ for(let day=1;day<=5;day++){
+  const value=Number(document.getElementById("rate"+day).value);
+
+  if(!Number.isInteger(value)||value<=0){
+   msg.textContent="Completá los cinco importes correctamente.";
+   return;
+  }
+
+  values.push(value);
+ }
+
+ const validFrom=period+"-01";
+
+ if(rates.some(r=>r.valid_from===validFrom)){
+  msg.textContent="Ese mes ya tiene cuotas cargadas. Elegí otro mes.";
+  return;
+ }
+
+ const rows=[1,2,3,4,5].map(day=>({
+  days_per_week:day,
+  monthly_amount:values[day-1],
+  valid_from:validFrom
+ }));
+
+ msg.textContent="Guardando...";
+
+ const {error}=await db.from("fee_rates").insert(rows);
+
+ if(error){
+  msg.textContent="Error: "+error.message;
+  return;
+ }
+
+ msg.textContent="¡Nuevas cuotas guardadas correctamente!";
+
+ await loadData();
+}
+
+function fillDaysSelect(){
+ const sel=document.getElementById("days");
+
+ for(let d=1;d<=5;d++){
+  sel.options[d-1].text=`${d} ${d===1?"día":"días"} - ${money(getRate(d,periodNow()))}`;
+ }
+}
+
 function paidFor(studentId,period){
- return payments.filter(p=>p.student_id===studentId && p.period_month===period+"-01" && p.status==="active")
- .reduce((sum,p)=>sum+Number(p.amount),0);
+ return payments.filter(p=>
+  p.student_id===studentId &&
+  p.period_month===period+"-01" &&
+  p.status==="active"
+ ).reduce((sum,p)=>sum+Number(p.amount),0);
 }
 
 function fillStudentSelect(){
  const sel=document.getElementById("payStudent");
+
  sel.innerHTML='<option value="">Seleccionar socio</option>';
+
  students.filter(s=>s.active).forEach(s=>{
   sel.innerHTML+=`<option value="${s.id}">${safe(s.full_name)} (${safe(s.code)})</option>`;
  });
@@ -192,7 +339,9 @@ function fillStudentSelect(){
 function checkAccess(){
  const code=document.getElementById("scanCode").value.trim().toLowerCase();
  const box=document.getElementById("accessResult");
+
  box.innerHTML="";
+
  if(!code)return;
 
  const s=students.find(x=>String(x.code||"").toLowerCase()===code);
@@ -222,10 +371,9 @@ function checkAccess(){
 
 async function quickPay(studentId){
  const period=periodNow();
- const fee=getRate(
-  students.find(s=>s.id===studentId).days_per_week,
-  period
- );
+ const student=students.find(s=>s.id===studentId);
+
+ const fee=getRate(student.days_per_week,period);
  const paid=paidFor(studentId,period);
  const debt=Math.max(0,fee-paid);
 
@@ -235,15 +383,18 @@ async function quickPay(studentId){
  }
 
  const value=prompt("Saldo pendiente: "+money(debt)+"\n¿Cuánto dinero recibiste?");
+
  if(value===null)return;
 
  const amount=Number(value);
+
  if(!Number.isInteger(amount)||amount<=0){
   alert("Ingresá un importe válido.");
   return;
  }
 
  const method=prompt("Medio de pago: efectivo o transferencia");
+
  if(method===null)return;
 
  const {data:{user}}=await db.auth.getUser();
@@ -263,6 +414,7 @@ async function quickPay(studentId){
  }
 
  alert("Pago registrado correctamente.");
+
  await loadData();
  checkAccess();
 }
@@ -270,11 +422,12 @@ async function quickPay(studentId){
 function renderStudents(){
  const q=document.getElementById("search").value.toLowerCase().trim();
  const box=document.getElementById("studentsList");
+
  box.innerHTML="";
 
  students.filter(s=>
   s.full_name.toLowerCase().includes(q)||
-  s.code.toLowerCase().includes(q)
+  String(s.code||"").toLowerCase().includes(q)
  ).forEach(s=>{
   const period=periodNow();
   const fee=getRate(s.days_per_week,period);
@@ -301,48 +454,72 @@ async function addPayment(){
  const period=document.getElementById("period").value;
  const amount=Number(document.getElementById("amount").value);
  const payment_method=document.getElementById("method").value.trim();
+
  if(!student_id||!period||!Number.isInteger(amount)||amount<=0){
-  alert("Seleccioná socio, mes e importe válido.");return;
+  alert("Seleccioná socio, mes e importe válido.");
+  return;
  }
+
  const {data:{user}}=await db.auth.getUser();
+
  const {error}=await db.from("payments").insert({
-  student_id,period_month:period+"-01",amount,payment_method,
+  student_id,
+  period_month:period+"-01",
+  amount,
+  payment_method,
   created_by:user.id,
   created_by_name:user.email
  });
- if(error){alert("Error registrando pago: "+error.message);return;}
+
+ if(error){
+  alert("Error registrando pago: "+error.message);
+  return;
+ }
+
  document.getElementById("amount").value="";
  document.getElementById("method").value="";
  document.getElementById("paymentMsg").textContent="Pago registrado correctamente.";
+
  await loadData();
 }
 
 function renderPayments(){
  const box=document.getElementById("paymentsList");
+
  box.innerHTML="";
+
  payments.forEach(p=>{
   const s=students.find(x=>x.id===p.student_id);
+
   box.innerHTML+=`<div class="item">
-  <b>${safe(s?.full_name||"Socio")}</b> · ${safe(p.period_month)}<br>
-  ${money(p.amount)} · ${safe(p.paid_at)} · ${safe(p.payment_method||"Sin medio indicado")}<br>
-  <span class="small">Registró: ${safe(p.created_by_name||"Sin dato")}</span><br>
-  ${p.status==="active"
-   ? `<button class="danger" onclick="cancelPayment('${p.id}')">Anular</button>`
-   : `<span class="small">ANULADO · Anuló: ${safe(p.cancelled_by_name||"Sin dato")}</span>`}
+   <b>${safe(s?.full_name||"Socio")}</b> · ${safe(p.period_month)}<br>
+   ${money(p.amount)} · ${safe(p.paid_at)} · ${safe(p.payment_method||"Sin medio indicado")}<br>
+   <span class="small">Registró: ${safe(p.created_by_name||"Sin dato")}</span><br>
+   ${p.status==="active"
+    ? `<button class="danger" onclick="cancelPayment('${p.id}')">Anular</button>`
+    : `<span class="small">ANULADO · Anuló: ${safe(p.cancelled_by_name||"Sin dato")}</span>`}
   </div>`;
  });
 }
 
 async function cancelPayment(id){
  if(!confirm("¿Seguro que querés anular este pago?"))return;
+
  const {data:{user}}=await db.auth.getUser();
+
  const {error}=await db.from("payments").update({
-  status:"cancelled",cancelled_at:new Date().toISOString(),
+  status:"cancelled",
+  cancelled_at:new Date().toISOString(),
   cancelled_by:user.id,
   cancelled_by_name:user.email,
   cancellation_reason:"Anulación desde la aplicación"
  }).eq("id",id);
- if(error){alert("No se pudo anular: "+error.message);return;}
+
+ if(error){
+  alert("No se pudo anular: "+error.message);
+  return;
+ }
+
  await loadData();
 }
 
