@@ -566,6 +566,35 @@ function renderDailyCash(){
 
  box.innerHTML=html;
 }
+ function renderMonthlyCash(){
+ const input=document.getElementById("cashMonth");
+ const box=document.getElementById("monthlyCash");
+ if(!input||!box)return;
+ if(!input.value)input.value=todayLocal().slice(0,7);
+
+ const month=input.value;
+ const monthPayments=payments.filter(p=>
+  p.status==="active" && String(p.paid_at||"").slice(0,7)===month
+ );
+
+ const total=monthPayments.reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const cash=monthPayments.filter(p=>String(p.payment_method||"").toLowerCase().includes("efectivo")).reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const transfer=monthPayments.filter(p=>String(p.payment_method||"").toLowerCase().includes("transfer")).reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const other=total-cash-transfer;
+
+ let html='<div class="item"><b>Total del mes:</b><h2>'+money(total)+'</h2></div>';
+ html+='<div class="row"><div class="item"><b>Efectivo</b><h3>'+money(cash)+'</h3></div><div class="item"><b>Transferencias</b><h3>'+money(transfer)+'</h3></div><div class="item"><b>Otros medios</b><h3>'+money(other)+'</h3></div></div>';
+ html+='<h4>Movimientos del mes ('+monthPayments.length+')</h4>';
+
+ if(!monthPayments.length)html+='<p class="small">No hay pagos registrados para este mes.</p>';
+
+ monthPayments.forEach(p=>{
+  const s=students.find(x=>x.id===p.student_id);
+  html+='<div class="item"><b>'+safe(s?.full_name||"Socio")+'</b><br>'+money(p.amount)+' · '+safe(p.paid_at)+' · '+safe(p.payment_method||"Sin medio indicado")+'</div>';
+ });
+
+ box.innerHTML=html;
+ }
 function renderPayments(){
  const box=document.getElementById("paymentsList");
 
