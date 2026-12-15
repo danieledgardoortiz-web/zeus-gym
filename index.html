@@ -186,28 +186,30 @@ async function startApp(){
 }
 
 async function loadData(){
- const [s,p,r]=await Promise.all([
+ const [s,p,r,c]=await Promise.all([
   db.from("students").select("*").order("full_name"),
   db.from("payments").select("*").order("paid_at",{ascending:false}),
-  db.from("fee_rates").select("*").order("valid_from",{ascending:false})
- ]);
+  db.from("fee_rates").select("*").order("valid_from",{ascending:false}),
+  db.from("cash_closings").select("*").order("closing_date",{ascending:false})
+]);
 
- if(s.error||p.error||r.error){
-  alert("Error cargando datos: "+(s.error||p.error||r.error).message);
+ if(s.error||p.error||r.error||c.error){
+  alert("Error cargando datos: "+(s.error||p.error||r.error||c.error).message);
   return;
  }
 
  students=s.data||[];
  payments=p.data||[];
  rates=r.data||[];
+cashClosings=c.data||[];
 
- fillRateInputs();
- fillDaysSelect();
- renderStudents();
- renderPayments();
- renderDailyCash();
- renderMonthlyCash();
- fillStudentSelect();
+fillRateInputs();
+fillDaysSelect();
+renderStudents();
+renderPayments();
+renderDailyCash();
+renderMonthlyCash();
+fillStudentSelect();
 }
 
 async function addStudent(){
