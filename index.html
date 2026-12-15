@@ -21,7 +21,10 @@ button.danger{background:#a83232;width:auto;padding:8px}
 .hidden{display:none}
 .item{border-top:1px solid #ddd;padding:12px 0}
 .amount{font-weight:bold}
-.status{font-weight:bold}
+.status{font-weight:bold;font-size:20px;padding:10px;border-radius:8px}
+.status.good{color:#126b35;background:#e5f5eb}
+.status.bad{color:#a83232;background:#fdeaea}
+.status.inactive{color:#596273;background:#edf0f4}
 </style>
 </head>
 <body>
@@ -66,25 +69,18 @@ button.danger{background:#a83232;width:auto;padding:8px}
 <div class="card">
 <h3>Administrar cuotas</h3>
 <p class="small">Los nuevos importes se aplicarán desde el mes elegido.</p>
-
 <label>Desde qué mes rigen los nuevos valores</label>
 <input id="ratePeriod" type="month" onchange="fillRateInputs()">
-
 <label>1 día por semana ($)</label>
 <input id="rate1" type="number" min="1">
-
 <label>2 días por semana ($)</label>
 <input id="rate2" type="number" min="1">
-
 <label>3 días por semana ($)</label>
 <input id="rate3" type="number" min="1">
-
 <label>4 días por semana ($)</label>
 <input id="rate4" type="number" min="1">
-
 <label>5 días por semana ($)</label>
 <input id="rate5" type="number" min="1">
-
 <button onclick="saveRates()">Guardar nuevas cuotas</button>
 <p id="rateMsg" class="small"></p>
 </div>
@@ -109,7 +105,8 @@ button.danger{background:#a83232;width:auto;padding:8px}
 
 <div class="card">
 <h3>Control de acceso</h3>
-<input id="scanCode" placeholder="Escanear código de socio..." oninput="checkAccess()">
+<input id="scanCode" placeholder="Escribí nombre o código del socio..." oninput="checkAccess()">
+<p class="small">Buscá por nombre o código. Si hay varios resultados, elegí el socio correcto.</p>
 <div id="accessResult"></div>
 </div>
 
@@ -336,18 +333,14 @@ function fillStudentSelect(){
  });
 }
 
-function checkAccess(){
- const code=document.getElementById("scanCode").value.trim().toLowerCase();
+/* CONTROL DE ACCESO MEJORADO */
+
+function showAccessStudent(studentId){
  const box=document.getElementById("accessResult");
-
- box.innerHTML="";
-
- if(!code)return;
-
- const s=students.find(x=>String(x.code||"").toLowerCase()===code);
+ const s=students.find(x=>x.id===studentId);
 
  if(!s){
-  box.innerHTML='<p style="color:#a83232;font-weight:bold">Socio no encontrado</p>';
+  box.innerHTML='<p class="status bad">SOCIO NO ENCONTRADO</p>';
   return;
  }
 
@@ -355,18 +348,60 @@ function checkAccess(){
  const fee=getRate(s.days_per_week,period);
  const paid=paidFor(s.id,period);
  const debt=Math.max(0,fee-paid);
- const status=!s.active?"SOCIO INACTIVO":debt===0?"AL DÍA":"CUOTA PENDIENTE";
+
+ const statusClass=!s.active?"inactive":debt===0?"good":"bad";
+ const statusText=!s.active?"SOCIO INACTIVO":debt===0?"AL DÍA":"DEBE "+money(debt);
 
  box.innerHTML=`
   <div class="item">
    <h3>${safe(s.full_name)}</h3>
    <b>Código: ${safe(s.code)}</b><br>
-   <p class="status">${status}</p>
-   Cuota: ${money(fee)}<br>
+   <p class="status ${statusClass}">${statusText}</p>
+   Cuota del mes: ${money(fee)}<br>
    Pagado: ${money(paid)}<br>
-   <span class="amount">Debe: ${money(debt)}</span>
-   <button onclick="quickPay('${s.id}')">Registrar pago de este socio</button>
+   Saldo pendiente: <span class="amount">${money(debt)}</span>
+   ${s.active && debt>0 ? `<button onclick="quickPay('${s.id}')">Registrar pago de este socio</button>` : ""}
   </div>`;
+}
+
+function checkAccess(){
+ const query=document.getElementById("scanCode").value.trim().toLowerCase();
+ const box=document.getElementById("accessResult");
+
+ box.innerHTML="";
+ if(!query)return;
+
+ const matches=students.filter(s=>
+  String(s.full_name||"").toLowerCase().includes(query) ||
+  String(s.code||"").toLowerCase().includes(query)
+ );
+
+ if(matches.length===0){
+  box.innerHTML='<p class="status bad">SOCIO NO ENCONTRADO</p>';
+  return;
+ }
+
+ const exactCode=matches.find(s=>String(s.code||"").toLowerCase()===query);
+ const exactName=matches.filter(s=>String(s.full_name||"").toLowerCase()===query);
+
+ if(exactCode){
+  showAccessStudent(exactCode.id);
+  return;
+ }
+
+ if(exactName.length===1){
+  showAccessStudent(exactName[0].id);
+  return;
+ }
+
+ if(matches.length===1){
+  showAccessStudent(matches[0].id);
+  return;
+ }
+
+ box.innerHTML='<p class="small">Seleccioná el socio:</p>'+matches.slice(0,10).map(s=>
+  `<button class="secondary" onclick="showAccessStudent('${s.id}')">${safe(s.full_name)} · ${safe(s.code||"Sin código")}</button>`
+ ).join("");
 }
 
 async function quickPay(studentId){
@@ -416,7 +451,7 @@ async function quickPay(studentId){
  alert("Pago registrado correctamente.");
 
  await loadData();
- checkAccess();
+ showAccessStudent(studentId);
 }
 
 function renderStudents(){
