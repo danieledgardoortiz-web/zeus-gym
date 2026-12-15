@@ -672,6 +672,21 @@ function renderPayments(){
 }
 
 async function cancelPayment(id){
+ const payment=payments.find(p=>p.id===id);
+
+ if(!payment){
+  alert("No se encontró el pago.");
+  return;
+ }
+
+ const paymentDate=localDateKey(payment.paid_at);
+ const closing=cashClosings.find(x=>x.closing_date===paymentDate);
+
+ if(closing){
+  alert("No se puede anular este pago porque la caja del "+paymentDate+" ya está cerrada.");
+  return;
+ }
+
  if(!confirm("¿Seguro que querés anular este pago?"))return;
 
  const {data:{user}}=await db.auth.getUser();
