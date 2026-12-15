@@ -109,7 +109,12 @@ button.danger{background:#a83232;width:auto;padding:8px}
 <p class="small">Buscá por nombre o código. Si hay varios resultados, elegí el socio correcto.</p>
 <div id="accessResult"></div>
 </div>
-
+<div class="card">
+<h3>Caja diaria</h3>
+<label>Fecha</label>
+<input id="cashDate" type="date" onchange="renderDailyCash()">
+<div id="dailyCash"></div>
+</div>
 <div class="card">
 <h3>Historial de pagos</h3>
 <div id="paymentsList"></div>
@@ -194,6 +199,7 @@ async function loadData(){
  fillDaysSelect();
  renderStudents();
  renderPayments();
+ renderDailyCash();
  fillStudentSelect();
 }
 
@@ -517,7 +523,46 @@ async function addPayment(){
 
  await loadData();
 }
+function localDateKey(value){
+ const d=new Date(value);
+ if(Number.isNaN(d.getTime()))return String(value||"").slice(0,10);
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
 
+function todayLocal(){
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+function renderDailyCash(){
+ const input=document.getElementById("cashDate");
+ const box=document.getElementById("dailyCash");
+ if(!input||!box)return;
+ if(!input.value)input.value=todayLocal();
+
+ const day=input.value;
+ const dayPayments=payments.filter(p=>p.status==="active" && localDateKey(p.paid_at)===day);
+
+ const total=dayPayments.reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const cash=dayPayments.filter(p=>String(p.payment_method||"").toLowerCase().includes("efectivo")).reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const transfer=dayPayments.filter(p=>String(p.payment_method||"").toLowerCase().includes("transfer")).reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const other=total-cash-transfer;
+
+ let html='<div class="item"><b>Total recaudado:</b><h2>'+money(total)+'</h2></div>';
+ html+='<div class="row"><div class="item"><b>Efectivo</b><h3>'+money(cash)+'</h3></div><div class="item"><b>Transferencias</b><h3>'+money(transfer)+'</h3></div><div class="item"><b>Otros medios</b><h3>'+money(other)+'</h3></div></div>';
+ html+='<h4>Movimientos del día ('+dayPayments.length+')</h4>';
+
+ if(!dayPayments.length){
+  html+='<p class="small">No hay pagos registrados para esta fecha.</p>';
+ }
+
+ dayPayments.forEach(p=>{
+  const s=students.find(x=>x.id===p.student_id);
+  html+='<div class="item"><b>'+safe(s?.full_name||"Socio")+'</b><br>'+money(p.amount)+' · '+safe(p.payment_method||"Sin medio indicado")+'</div>';
+ });
+
+ box.innerHTML=html;
+}
 function renderPayments(){
  const box=document.getElementById("paymentsList");
 
