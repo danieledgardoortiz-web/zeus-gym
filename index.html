@@ -572,6 +572,7 @@ function renderDailyCash(){
 
  if(closing){
   html+='<div class="item"><h3>CAJA CERRADA</h3><b>Cerró:</b> '+safe(closing.closed_by_name||"Usuario")+'<br><b>Total:</b> '+money(closing.total_amount)+'</div>';
+  html+='<button onclick="printCashClosing(\''+day+'\')">Imprimir comprobante</button>';
  }else{
   html+='<button onclick="closeDailyCash()">Cerrar caja de este día</button>';
  }
@@ -651,6 +652,49 @@ function renderDailyCash(){
 
  alert("¡Caja cerrada correctamente!");
  await loadData();
+ }
+ function printCashClosing(date){
+ const closing=cashClosings.find(x=>x.closing_date===date);
+
+ if(!closing){
+  alert("No se encontró el cierre de caja.");
+  return;
+ }
+
+ const html=`
+ <html>
+ <head>
+ <title>Comprobante de caja ZEUS GYM</title>
+ <style>
+ body{font-family:Arial,sans-serif;padding:30px;color:#111}
+ h1{text-align:center}
+ h2{text-align:center;border-bottom:2px solid #111;padding-bottom:12px}
+ .line{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #ccc}
+ .total{font-size:22px;font-weight:bold}
+ .footer{text-align:center;margin-top:35px;font-size:12px}
+ </style>
+ </head>
+ <body>
+ <h1>ZEUS GYM</h1>
+ <h2>COMPROBANTE DE CIERRE DE CAJA</h2>
+ <p><b>Fecha:</b> ${closing.closing_date}</p>
+ <p><b>Responsable:</b> ${closing.closed_by_name||"Usuario"}</p>
+ <div class="line total"><span>Total recaudado</span><span>${money(closing.total_amount)}</span></div>
+ <div class="line"><span>Efectivo</span><b>${money(closing.cash_amount)}</b></div>
+ <div class="line"><span>Transferencias</span><b>${money(closing.transfer_amount)}</b></div>
+ <div class="line"><span>Otros medios</span><b>${money(closing.other_amount)}</b></div>
+ <div class="footer">Comprobante interno · ZEUS GYM</div>
+ <script>window.onload=function(){window.print();};<\/script>
+ </body>
+ </html>`;
+
+ const win=window.open("","_blank");
+ if(!win){
+  alert("Permití las ventanas emergentes para imprimir el comprobante.");
+  return;
+ }
+ win.document.write(html);
+ win.document.close();
  }
 function renderPayments(){
  const box=document.getElementById("paymentsList");
