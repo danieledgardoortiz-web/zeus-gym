@@ -615,6 +615,43 @@ function renderDailyCash(){
 
  box.innerHTML=html;
  }
+
+ async function closeDailyCash(){
+ const date=document.getElementById("cashDate").value||todayLocal();
+
+ if(cashClosings.some(x=>x.closing_date===date)){
+  alert("La caja de esa fecha ya está cerrada.");
+  return;
+ }
+
+ if(!confirm("¿Confirmás el cierre de caja del "+date+"?"))return;
+
+ const dayPayments=payments.filter(p=>p.status==="active" && localDateKey(p.paid_at)===date);
+ const total=dayPayments.reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const cash=dayPayments.filter(p=>String(p.payment_method||"").toLowerCase().includes("efectivo")).reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const transfer=dayPayments.filter(p=>String(p.payment_method||"").toLowerCase().includes("transfer")).reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const other=total-cash-transfer;
+
+ const {data:{user}}=await db.auth.getUser();
+
+ const {error}=await db.from("cash_closings").insert({
+  closing_date:date,
+  total_amount:total,
+  cash_amount:cash,
+  transfer_amount:transfer,
+  other_amount:other,
+  closed_by:user?.id||null,
+  closed_by_name:user?.email||"Usuario"
+ });
+
+ if(error){
+  alert("No se pudo cerrar la caja: "+error.message);
+  return;
+ }
+
+ alert("¡Caja cerrada correctamente!");
+ await loadData();
+ }
 function renderPayments(){
  const box=document.getElementById("paymentsList");
 
