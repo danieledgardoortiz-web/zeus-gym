@@ -568,6 +568,22 @@ function renderDailyCash(){
   html+='<div class="item"><b>'+safe(s?.full_name||"Socio")+'</b><br>'+money(p.amount)+' · '+safe(p.payment_method||"Sin medio indicado")+'</div>';
  });
 
+ const closing=cashClosings.find(x=>x.closing_date===day);
+
+ if(closing){
+  html+='<div class="item"><h3>CAJA CERRADA</h3><b>Cerró:</b> '+safe(closing.closed_by_name||"Usuario")+'<br><b>Total:</b> '+money(closing.total_amount)+'</div>';
+ }else{
+  html+='<button onclick="closeDailyCash()">Cerrar caja de este día</button>';
+ }
+
+ html+='<h4>Cierres anteriores</h4>';
+ if(!cashClosings.length){
+  html+='<p class="small">Todavía no hay cierres registrados.</p>';
+ }
+ cashClosings.forEach(x=>{
+  html+='<div class="item"><b>'+safe(x.closing_date)+'</b><br>Total: '+money(x.total_amount)+'<br>Efectivo: '+money(x.cash_amount)+'<br>Transferencias: '+money(x.transfer_amount)+'<br>Otros: '+money(x.other_amount)+'<br>Cerró: '+safe(x.closed_by_name||"Usuario")+'</div>';
+ });
+
  box.innerHTML=html;
 }
  function renderMonthlyCash(){
