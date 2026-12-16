@@ -614,9 +614,56 @@ function renderDailyCash(){
   html+='<div class="item"><b>'+safe(s?.full_name||"Socio")+'</b><br>'+money(p.amount)+' · '+safe(p.paid_at)+' · '+safe(p.payment_method||"Sin medio indicado")+'</div>';
  });
 
- box.innerHTML=html;
+ html+='<button onclick="downloadMonthlyReport(\''+month+'\')">Descargar informe mensual</button>';
+box.innerHTML=html;
  }
 
+ function downloadMonthlyReport(month){
+ const monthPayments=payments.filter(p=>
+  p.status==="active" && String(p.paid_at||"").slice(0,7)===month
+ );
+
+ const total=monthPayments.reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const cash=monthPayments.filter(p=>String(p.payment_method||"").toLowerCase().includes("efectivo")).reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const transfer=monthPayments.filter(p=>String(p.payment_method||"").toLowerCase().includes("transfer")).reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const other=total-cash-transfer;
+
+ const rows=[
+  ["ZEUS GYM - INFORME MENSUAL"],
+  ["Mes",month],
+  ["Total recaudado",total],
+  ["Efectivo",cash],
+  ["Transferencias",transfer],
+  ["Otros medios",other],
+  ["Cantidad de pagos",monthPayments.length],
+  [],
+  ["Fecha","Socio","Importe","Medio de pago"]
+ ];
+
+ monthPayments.forEach(p=>{
+  const s=students.find(x=>x.id===p.student_id);
+  rows.push([
+   String(p.paid_at||"").slice(0,10),
+   s?.full_name||"Socio",
+   Number(p.amount||0),
+   p.payment_method||"Sin medio indicado"
+  ]);
+ });
+
+ const csv=rows.map(row=>row.map(value=>
+  '"'+String(value??"").replace(/"/g,'""')+'"'
+ ).join(";")).join("\r\n");
+
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ link.href=url;
+ link.download="ZEUS_GYM_informe_"+month+".csv";
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+ URL.revokeObjectURL(url);
+ }
  async function closeDailyCash(){
  const date=document.getElementById("cashDate").value||todayLocal();
 
