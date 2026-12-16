@@ -598,12 +598,67 @@ function fillStudentSelect(){
   html+='<p>'+safe(p.period_month)+' — '+money(p.amount)+' — '+safe(p.payment_method||"Sin medio")+' — '+(p.status==="active"?"Activo":"Anulado")+'</p>';
  });
 
+   html+='<button onclick="editStudentForm(\''+s.id+'\')">Editar datos del alumno</button>';
  html+='<button onclick="document.getElementById(\'studentProfile\').innerHTML=\'\'">Cerrar ficha</button>';
  html+='</div>';
 
  box.innerHTML=html;
  box.scrollIntoView({behavior:"smooth",block:"start"});
  }
+  function editStudentForm(studentId){
+ const s=students.find(x=>x.id===studentId);
+ if(!s)return;
+
+ const box=document.getElementById("studentProfile");
+
+ let html='<div class="card">';
+ html+='<h3>EDITAR DATOS DEL ALUMNO</h3>';
+ html+='<label>Nombre y apellido</label>';
+ html+='<input id="editName" value="'+safe(s.full_name)+'">';
+ html+='<label>Teléfono</label>';
+ html+='<input id="editPhone" value="'+safe(s.phone||"")+'">';
+ html+='<label>Días por semana</label>';
+ html+='<select id="editDays">';
+ for(let d=1;d<=5;d++){
+  html+='<option value="'+d+'" '+(Number(s.days_per_week)===d?'selected':'')+'>'+d+' '+(d===1?'día':'días')+'</option>';
+ }
+ html+='</select>';
+ html+='<button onclick="saveStudentChanges(\''+s.id+'\')">Guardar cambios</button>';
+ html+='<button class="secondary" onclick="showStudentProfile(\''+s.id+'\')">Cancelar</button>';
+ html+='</div>';
+
+ box.innerHTML=html;
+ box.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+async function saveStudentChanges(studentId){
+ const full_name=document.getElementById("editName").value.trim();
+ const phone=document.getElementById("editPhone").value.trim();
+ const days_per_week=Number(document.getElementById("editDays").value);
+
+ if(!full_name){
+  alert("Ingresá el nombre del alumno.");
+  return;
+ }
+
+ if(!Number.isInteger(days_per_week)||days_per_week<1||days_per_week>5){
+  alert("Seleccioná los días por semana.");
+  return;
+ }
+
+ const {error}=await db.from("students")
+  .update({full_name,phone,days_per_week})
+  .eq("id",studentId);
+
+ if(error){
+  alert("Error guardando los cambios: "+error.message);
+  return;
+ }
+
+ alert("Datos del alumno actualizados correctamente.");
+ await loadData();
+ showStudentProfile(studentId);
+}
 function showAccessStudent(studentId){
  const box=document.getElementById("accessResult");
  const s=students.find(x=>x.id===studentId);
