@@ -470,6 +470,26 @@ function getRate(days,period){
 
  return [0,28000,29000,30000,31000,32000][days];
 }
+  function getStudentFee(student,period){
+ const fullFee=getRate(student.days_per_week,period);
+ if(!student.start_date||student.start_date.slice(0,7)!==period)return fullFee;
+
+ const parts=student.start_date.split("-").map(Number);
+ const start=new Date(parts[0],parts[1]-1,parts[2]);
+ const day=start.getDate();
+
+ if(day<=10)return fullFee;
+ if(day<=15)return Math.round(fullFee*0.5);
+
+ const lastDay=new Date(parts[0],parts[1],0).getDate();
+ let mondays=0;
+
+ for(let d=day+1;d<=lastDay;d++){
+  if(new Date(parts[0],parts[1]-1,d).getDay()===1)mondays++;
+ }
+
+ return Math.round(fullFee*Math.min(mondays,2)*0.25);
+  }
 
 function nextMonth(){
  const d=new Date();
