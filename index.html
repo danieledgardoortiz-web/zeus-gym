@@ -30,7 +30,7 @@ button.danger{background:#a83232;width:auto;padding:8px}
 <body>
 <header>
 <h2>ZEUS GYM</h2>
-<div>Gestión de socios y pagos</div>
+<div>Gestión de alumnos y pagos</div>
 </header>
 
 <main>
@@ -51,7 +51,7 @@ button.danger{background:#a83232;width:auto;padding:8px}
 </div>
 
 <div class="card">
-<h3>Nuevo socio</h3>
+<h3>Nuevo alumno</h3>
 <input id="name" placeholder="Nombre y apellido">
 <input id="phone" placeholder="Teléfono (opcional)">
 <label>Días por semana</label>
@@ -62,7 +62,7 @@ button.danger{background:#a83232;width:auto;padding:8px}
 <option value="4">4 días - $31.000</option>
 <option value="5">5 días - $32.000</option>
 </select>
-<button onclick="addStudent()">Guardar socio</button>
+<button onclick="addStudent()">Guardar alumno</button>
 <p id="studentMsg" class="small"></p>
 </div>
 
@@ -87,7 +87,7 @@ button.danger{background:#a83232;width:auto;padding:8px}
 
 <div class="card">
 <h3>Registrar pago</h3>
-<select id="payStudent"><option value="">Seleccionar socio</option></select>
+<select id="payStudent"><option value="">Seleccionar alumno</option></select>
 <label>Mes que abona</label>
 <input id="period" type="month">
 <label>Importe recibido ($)</label>
@@ -106,7 +106,7 @@ button.danger{background:#a83232;width:auto;padding:8px}
 <div class="card">
 <h3>Control de acceso</h3>
 <input id="scanCode" placeholder="Escribí nombre o código del alumno..." oninput="checkAccess()">
-<p class="small">Buscá por nombre o código. Si hay varios resultados, elegí el socio correcto.</p>
+<p class="small">Buscá por nombre o código. Si hay varios resultados, elegí el alumno correcto.</p>
 <div id="accessResult"></div>
 </div>
 <div class="card">
