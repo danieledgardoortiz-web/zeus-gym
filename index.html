@@ -218,7 +218,7 @@ async function addStudent(){
  const days_per_week=Number(document.getElementById("days").value);
 
  if(!full_name){
-  alert("Ingresá el nombre del socio.");
+  alert("Ingresá el nombre del alumno.");
   return;
  }
 
@@ -233,7 +233,7 @@ async function addStudent(){
 
  document.getElementById("name").value="";
  document.getElementById("phone").value="";
- document.getElementById("studentMsg").textContent="Socio guardado correctamente.";
+ document.getElementById("studentMsg").textContent="alumno guardado correctamente.";
 
  await loadData();
 }
