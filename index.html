@@ -470,6 +470,7 @@ async function quickPay(studentId){
 }
 
 function renderStudents(){
+ if(typeof filterDebt==="undefined")window.filterDebt=false;
  const q=document.getElementById("search").value.toLowerCase().trim();
  const box=document.getElementById("studentsList");
  const period=periodNow();
@@ -498,10 +499,16 @@ function renderStudents(){
  html+='</div>';
  html+='<div class="item"><b>Total pendiente de cobro</b><h2>'+money(totalDebt)+'</h2></div>';
  html+='<span class="small">Período: '+period+'</span></div>';
+ html+='<button onclick="window.filterDebt=true;renderStudents()">Ver solo socios con deuda</button>';
+html+='<button class="secondary" onclick="window.filterDebt=false;renderStudents()">Ver todos los socios</button>';
+ 
 
  students.filter(s=>
-  s.full_name.toLowerCase().includes(q)||
-  String(s.code||"").toLowerCase().includes(q)
+  (!window.filterDebt || Math.max(0,getRate(s.days_per_week,period)-paidFor(s.id,period))>0) &&
+  (
+   s.full_name.toLowerCase().includes(q)||
+   String(s.code||"").toLowerCase().includes(q)
+  )
  ).forEach(s=>{
   const fee=getRate(s.days_per_week,period);
   const paid=paidFor(s.id,period);
