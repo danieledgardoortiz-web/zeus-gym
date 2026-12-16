@@ -649,6 +649,7 @@ html+='<button class="secondary" onclick="window.filterDebt=false;renderStudents
 
   html+=`<div class="item">
    <b>${safe(s.full_name)}</b> ${s.active?"":"(Inactivo)"}<br>
+   <button onclick="showStudentProfile('${s.id}')">VER FICHA</button><br>
    <span class="small">Código: ${safe(s.code)}</span><br>
    <span class="small">${s.days_per_week} días por semana</span><br>
    Cuota: ${money(fee)} · Pagado: ${money(paid)}<br>
