@@ -186,6 +186,7 @@ async function startApp(){
  document.getElementById("login").classList.add("hidden");
  document.getElementById("app").classList.remove("hidden");
  document.getElementById("welcome").textContent="Sesión: "+user.email;
+ setupTabs();
 
  await loadData();
 }
