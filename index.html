@@ -942,7 +942,7 @@ function renderStudents(){
  let totalDebt=0;
 
  activeStudents.forEach(s=>{
-  const fee=getRate(s.days_per_week,period);
+  const fee=getStudentFee(s,period);
   const paid=paidFor(s.id,period);
   const debt=Math.max(0,fee-paid);
 
@@ -961,19 +961,18 @@ function renderStudents(){
  html+='<div class="item"><b>Total pendiente de cobro</b><h2>'+money(totalDebt)+'</h2></div>';
  html+='<span class="small">Período: '+period+'</span></div>';
  html+='<button onclick="printStudentReport()">Imprimir listado</button>';
-html+='<button class="secondary" onclick="downloadStudentReport()">Descargar listado Excel</button>';
+ html+='<button class="secondary" onclick="downloadStudentReport()">Descargar listado Excel</button>';
  html+='<button onclick="window.filterDebt=true;renderStudents()">Ver solo alumnos con deuda</button>';
-html+='<button class="secondary" onclick="window.filterDebt=false;renderStudents()">Ver todos los alumnos</button>';
- 
+ html+='<button class="secondary" onclick="window.filterDebt=false;renderStudents()">Ver todos los alumnos</button>';
 
  students.filter(s=>
-  (!window.filterDebt || Math.max(0,getRate(s.days_per_week,period)-paidFor(s.id,period))>0) &&
+  (!window.filterDebt || Math.max(0,getStudentFee(s,period)-paidFor(s.id,period))>0) &&
   (
    s.full_name.toLowerCase().includes(q)||
    String(s.code||"").toLowerCase().includes(q)
   )
  ).forEach(s=>{
-  const fee=getRate(s.days_per_week,period);
+  const fee=getStudentFee(s,period);
   const paid=paidFor(s.id,period);
   const debt=Math.max(0,fee-paid);
 
@@ -989,9 +988,9 @@ html+='<button class="secondary" onclick="window.filterDebt=false;renderStudents
    <span class="small">Fecha de ingreso: ${s.start_date||"Sin registrar"}</span><br>
    Cuota: ${money(fee)} · Pagado: ${money(paid)}<br>
    <span class="amount">Saldo pendiente: ${money(debt)}</span><br>
-<span style="font-weight:bold;color:${debt>0?'#dc2626':'#16a34a'}">
-${debt>0?'CON DEUDA':'AL DÍA'}
-</span><br>
+   <span style="font-weight:bold;color:${debt>0?'#dc2626':'#16a34a'}">
+   ${debt>0?'CON DEUDA':'AL DÍA'}
+   </span><br>
    <span class="small">Último pago: ${lastPayment?safe(lastPayment.paid_at):"Sin pagos registrados"}</span>
   </div>`;
  });
