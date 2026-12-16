@@ -356,6 +356,48 @@ function fillStudentSelect(){
 
 /* CONTROL DE ACCESO MEJORADO */
 
+ function showStudentProfile(studentId){
+ const s=students.find(x=>x.id===studentId);
+ const box=document.getElementById("studentProfile");
+
+ if(!s){
+  box.innerHTML="Alumno no encontrado.";
+  return;
+ }
+
+ const period=periodNow();
+ const fee=getRate(s.days_per_week,period);
+ const paid=paidFor(s.id,period);
+ const debt=Math.max(0,fee-paid);
+
+ const history=payments
+  .filter(p=>p.student_id===s.id)
+  .sort((a,b)=>b.paid_at.localeCompare(a.paid_at));
+
+ let html='<div class="card">';
+ html+='<h3>FICHA DEL ALUMNO</h3>';
+ html+='<h2>'+safe(s.full_name)+'</h2>';
+ html+='<p><b>Código:</b> '+safe(s.code||"Sin código")+'</p>';
+ html+='<p><b>Teléfono:</b> '+safe(s.phone||"Sin teléfono")+'</p>';
+ html+='<p><b>Días por semana:</b> '+s.days_per_week+'</p>';
+ html+='<hr><b>Situación de cuota - '+period+'</b>';
+ html+='<p>Cuota: '+money(fee)+'</p>';
+ html+='<p>Pagado: '+money(paid)+'</p>';
+ html+='<p><b>Saldo pendiente: '+money(debt)+'</b></p>';
+ html+='<hr><b>Historial de pagos</b>';
+
+ if(history.length===0)html+='<p>Sin pagos registrados.</p>';
+
+ history.forEach(p=>{
+  html+='<p>'+safe(p.period_month)+' — '+money(p.amount)+' — '+safe(p.payment_method||"Sin medio")+' — '+(p.status==="active"?"Activo":"Anulado")+'</p>';
+ });
+
+ html+='<button onclick="document.getElementById(\'studentProfile\').innerHTML=\'\'">Cerrar ficha</button>';
+ html+='</div>';
+
+ box.innerHTML=html;
+ box.scrollIntoView({behavior:"smooth",block:"start"});
+ }
 function showAccessStudent(studentId){
  const box=document.getElementById("accessResult");
  const s=students.find(x=>x.id===studentId);
