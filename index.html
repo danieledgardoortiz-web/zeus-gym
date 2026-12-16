@@ -440,7 +440,7 @@ async function addStudent(){
  }
 
  const {error}=await db.from("students").insert({
-  full_name,phone,days_per_week
+  full_name,phone,days_per_week,start_date
  });
 
  if(error){
