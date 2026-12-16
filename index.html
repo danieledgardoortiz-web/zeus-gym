@@ -594,6 +594,7 @@ function fillStudentSelect(){
  html+='<h2>'+safe(s.full_name)+'</h2>';
  html+='<p><b>Código:</b> '+safe(s.code||"Sin código")+'</p>';
  html+='<p><b>Teléfono:</b> '+safe(s.phone||"Sin teléfono")+'</p>';
+   html+='<p><b>Fecha de ingreso:</b> '+(s.start_date||"Sin registrar")+'</p>';
  html+='<p><b>Días por semana:</b> '+s.days_per_week+'</p>';
  html+='<hr><b>Situación de cuota - '+period+'</b>';
  html+='<p>Cuota: '+money(fee)+'</p>';
