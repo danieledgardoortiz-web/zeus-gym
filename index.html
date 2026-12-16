@@ -574,15 +574,15 @@ function renderStudents(){
 
  let html='<div class="item"><h3>CONTROL DE DEUDAS</h3>';
  html+='<div class="row">';
- html+='<div class="item"><b>Socios al día</b><h3>'+upToDate+'</h3></div>';
- html+='<div class="item"><b>Con deuda</b><h3>'+withDebt+'</h3></div>';
+ html+='<div class="item"><b>alumnos al día</b><h3>'+upToDate+'</h3></div>';
+ html+='<div class="item"><b> alumnos Con deuda</b><h3>'+withDebt+'</h3></div>';
  html+='</div>';
  html+='<div class="item"><b>Total pendiente de cobro</b><h2>'+money(totalDebt)+'</h2></div>';
  html+='<span class="small">Período: '+period+'</span></div>';
  html+='<button onclick="printStudentReport()">Imprimir listado</button>';
 html+='<button class="secondary" onclick="downloadStudentReport()">Descargar listado Excel</button>';
- html+='<button onclick="window.filterDebt=true;renderStudents()">Ver solo socios con deuda</button>';
-html+='<button class="secondary" onclick="window.filterDebt=false;renderStudents()">Ver todos los socios</button>';
+ html+='<button onclick="window.filterDebt=true;renderStudents()">Ver solo alumnos con deuda</button>';
+html+='<button class="secondary" onclick="window.filterDebt=false;renderStudents()">Ver todos los alumnos</button>';
  
 
  students.filter(s=>
