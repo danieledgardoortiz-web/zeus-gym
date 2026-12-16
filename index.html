@@ -1006,6 +1006,58 @@ async function cancelPayment(id){
  await loadData();
 }
 
+ function showTab(name){
+ document.querySelectorAll(".tab-content").forEach(x=>x.style.display="none");
+ document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
+ document.getElementById("tab-"+name).style.display="block";
+ document.getElementById("btn-"+name).classList.add("active");
+}
+
+function setupTabs(){
+ if(document.getElementById("tabsMenu"))return;
+
+ const app=document.getElementById("app");
+ const cards=[...app.querySelectorAll(":scope > .card")];
+ const welcome=cards[0];
+
+ const menu=document.createElement("div");
+ menu.id="tabsMenu";
+ menu.className="tabs";
+ menu.innerHTML=`
+ <button id="btn-inicio" onclick="showTab('inicio')">Inicio</button>
+ <button id="btn-alumnos" onclick="showTab('alumnos')">Alumnos</button>
+ <button id="btn-cobranzas" onclick="showTab('cobranzas')">Cobranzas</button>
+ <button id="btn-cuotas" onclick="showTab('cuotas')">Cuotas</button>
+ <button id="btn-caja" onclick="showTab('caja')">Caja</button>
+ <button id="btn-informes" onclick="showTab('informes')">Informes</button>
+ <button id="btn-acceso" onclick="showTab('acceso')">Acceso</button>`;
+
+ welcome.after(menu);
+
+ const names=["inicio","alumnos","cobranzas","cuotas","caja","informes","acceso"];
+ names.forEach(name=>{
+  const section=document.createElement("div");
+  section.id="tab-"+name;
+  section.className="tab-content";
+  menu.after(section);
+ });
+
+ cards.slice(1).forEach(card=>{
+  const title=card.querySelector("h3")?.textContent.trim()||"";
+  let tab="inicio";
+
+  if(title==="Nuevo alumno"||title==="Buscar alumno")tab="alumnos";
+  if(title==="AVISOS DE COBRO"||title==="Registrar pago")tab="cobranzas";
+  if(title==="Administrar cuotas")tab="cuotas";
+  if(title==="Caja diaria")tab="caja";
+  if(title==="Historial de pagos")tab="informes";
+  if(title==="Control de acceso")tab="acceso";
+
+  document.getElementById("tab-"+tab).appendChild(card);
+ });
+
+ showTab("inicio");
+}
 db.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_OUT"){
   document.getElementById("app").classList.add("hidden");
