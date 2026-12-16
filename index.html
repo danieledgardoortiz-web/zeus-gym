@@ -1044,16 +1044,16 @@ function setupTabs(){
  });
 
  cards.slice(1).forEach(card=>{
-  const title=card.querySelector("h3")?.textContent.trim()||"";
+  const title=(card.querySelector("h3")?.textContent||"").trim().toUpperCase();
   let tab="inicio";
 
-  if(title==="Nuevo alumno"||title==="Buscar alumno")tab="alumnos";
+  if(title==="NUEVO ALUMNO"||title==="BUSCAR ALUMNO")tab="alumnos";
   if(title==="AVISOS DE COBRO")tab="inicio";
-if(title==="Registrar pago")tab="cobranzas";
-  if(title==="Administrar cuotas")tab="cuotas";
-  if(title==="Caja diaria")tab="caja";
-  if(title==="Historial de pagos")tab="informes";
-  if(title==="Control de acceso")tab="acceso";
+if(title==="REGISTRAR PAGO")tab="cobranzas";
+  if(title==="ADMINISTRAR CUOTAS")tab="cuotas";
+  if(title==="CAJA DIARIA")tab="caja";
+  if(title==="HISTORIAL DE PAGOS")tab="informes";
+  if(title==="CONTROL DE ACCESO")tab="acceso";
 
   document.getElementById("tab-"+tab).appendChild(card);
  });
