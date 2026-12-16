@@ -682,7 +682,7 @@ function renderDailyCash(){
 
  dayPayments.forEach(p=>{
   const s=students.find(x=>x.id===p.student_id);
-  html+='<div class="item"><b>'+safe(s?.full_name||"Socio")+'</b><br>'+money(p.amount)+' · '+safe(p.payment_method||"Sin medio indicado")+'</div>';
+  html+='<div class="item"><b>'+safe(s?.full_name||"Alumno")+'</b><br>'+money(p.amount)+' · '+safe(p.payment_method||"Sin medio indicado")+'</div>';
  });
 
  const closing=cashClosings.find(x=>x.closing_date===day);
@@ -728,7 +728,7 @@ function renderDailyCash(){
 
  monthPayments.forEach(p=>{
   const s=students.find(x=>x.id===p.student_id);
-  html+='<div class="item"><b>'+safe(s?.full_name||"Socio")+'</b><br>'+money(p.amount)+' · '+safe(p.paid_at)+' · '+safe(p.payment_method||"Sin medio indicado")+'</div>';
+  html+='<div class="item"><b>'+safe(s?.full_name||"Alumno")+'</b><br>'+money(p.amount)+' · '+safe(p.paid_at)+' · '+safe(p.payment_method||"Sin medio indicado")+'</div>';
  });
 
  html+='<button onclick="downloadMonthlyReport(\''+month+'\')">Descargar informe mensual</button>';
@@ -754,14 +754,14 @@ box.innerHTML=html;
   ["Otros medios",other],
   ["Cantidad de pagos",monthPayments.length],
   [],
-  ["Fecha","Socio","Importe","Medio de pago"]
+  ["Fecha","Alumno","Importe","Medio de pago"]
  ];
 
  monthPayments.forEach(p=>{
   const s=students.find(x=>x.id===p.student_id);
   rows.push([
    String(p.paid_at||"").slice(0,10),
-   s?.full_name||"Socio",
+   s?.full_name||"Alumno",
    Number(p.amount||0),
    p.payment_method||"Sin medio indicado"
   ]);
@@ -869,7 +869,7 @@ function renderPayments(){
   const s=students.find(x=>x.id===p.student_id);
 
   box.innerHTML+=`<div class="item">
-   <b>${safe(s?.full_name||"Socio")}</b> · ${safe(p.period_month)}<br>
+   <b>${safe(s?.full_name||"Alumno")}</b> · ${safe(p.period_month)}<br>
    ${money(p.amount)} · ${safe(p.paid_at)} · ${safe(p.payment_method||"Sin medio indicado")}<br>
    <span class="small">Registró: ${safe(p.created_by_name||"Sin dato")}</span><br>
    ${p.status==="active"
