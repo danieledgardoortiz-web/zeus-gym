@@ -579,7 +579,7 @@ function downloadStudentReport(){
  let html='<p><b>Período:</b> '+period+'</p>';
  html+='<p><b>Alumnos al día:</b> '+upToDate+'</p>';
  html+='<p><b>Sin pagos:</b> '+unpaid.length+'</p>';
- html+='<p><b>Con pagos parciales:</b> '+partial.length+'</p>';
+ html+='<p style="padding:10px;border-radius:8px;background:'+(unpaid.length>0?'#fee2e2':'#dcfce7')+';color:'+(unpaid.length>0?'#991b1b':'#166534')+';font-weight:bold;">'+(unpaid.length>0?'ATENCIÓN: Hay '+unpaid.length+' alumnos sin pagar.':'BIEN: No hay alumnos sin pagos.')+'</p>';
  html+='<h3>Total pendiente: '+money(totalDebt)+'</h3>';
 
  html+='<hr><b>Alumnos sin pagos</b>';
