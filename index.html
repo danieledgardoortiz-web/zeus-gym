@@ -435,13 +435,14 @@ async function addStudent(){
   const start_date=document.getElementById("startDate").value;
 
  if(!full_name){
-   if(!start_date){
-  alert("Ingresá la fecha de ingreso.");
-  return;
-   }
   alert("Ingresá el nombre del alumno.");
   return;
- }
+}
+
+if(!start_date){
+  alert("Ingresá la fecha de ingreso.");
+  return;
+}
 
  const {error}=await db.from("students").insert({
   full_name,phone,days_per_week,start_date
