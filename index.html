@@ -966,6 +966,7 @@ html+='<button class="secondary" onclick="window.filterDebt=false;renderStudents
    <button onclick="showStudentProfile('${s.id}')">VER FICHA</button><br>
    <span class="small">Código: ${safe(s.code)}</span><br>
    <span class="small">${s.days_per_week} días por semana</span><br>
+   <span class="small">Fecha de ingreso: ${s.start_date||"Sin registrar"}</span><br>
    Cuota: ${money(fee)} · Pagado: ${money(paid)}<br>
    <span class="amount">Saldo pendiente: ${money(debt)}</span><br>
 <span style="font-weight:bold;color:${debt>0?'#dc2626':'#16a34a'}">
