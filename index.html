@@ -341,7 +341,7 @@ function paidFor(studentId,period){
 function fillStudentSelect(){
  const sel=document.getElementById("payStudent");
 
- sel.innerHTML='<option value="">Seleccionar socio</option>';
+ sel.innerHTML='<option value="">Seleccionar alumno</option>';
 
  students.filter(s=>s.active).forEach(s=>{
   sel.innerHTML+=`<option value="${s.id}">${safe(s.full_name)} (${safe(s.code)})</option>`;
@@ -355,7 +355,7 @@ function showAccessStudent(studentId){
  const s=students.find(x=>x.id===studentId);
 
  if(!s){
-  box.innerHTML='<p class="status bad">SOCIO NO ENCONTRADO</p>';
+  box.innerHTML='<p class="status bad">ALUMNO NO ENCONTRADO</p>';
   return;
  }
 
@@ -365,7 +365,7 @@ function showAccessStudent(studentId){
  const debt=Math.max(0,fee-paid);
 
  const statusClass=!s.active?"inactive":debt===0?"good":"bad";
- const statusText=!s.active?"SOCIO INACTIVO":debt===0?"AL DÍA":"DEBE "+money(debt);
+ const statusText=!s.active?"ALUMNO INACTIVO":debt===0?"AL DÍA":"DEBE "+money(debt);
 
  box.innerHTML=`
   <div class="item">
@@ -375,7 +375,7 @@ function showAccessStudent(studentId){
    Cuota del mes: ${money(fee)}<br>
    Pagado: ${money(paid)}<br>
    Saldo pendiente: <span class="amount">${money(debt)}</span>
-   ${s.active && debt>0 ? `<button onclick="quickPay('${s.id}')">Registrar pago de este socio</button>` : ""}
+   ${s.active && debt>0 ? `<button onclick="quickPay('${s.id}')">Registrar pago de este alumno</button>` : ""}
   </div>`;
 }
 
@@ -392,7 +392,7 @@ function checkAccess(){
  );
 
  if(matches.length===0){
-  box.innerHTML='<p class="status bad">SOCIO NO ENCONTRADO</p>';
+  box.innerHTML='<p class="status bad">ALUMNO NO ENCONTRADO</p>';
   return;
  }
 
@@ -414,7 +414,7 @@ function checkAccess(){
   return;
  }
 
- box.innerHTML='<p class="small">Seleccioná el socio:</p>'+matches.slice(0,10).map(s=>
+ box.innerHTML='<p class="small">Seleccioná el alumno:</p>'+matches.slice(0,10).map(s=>
   `<button class="secondary" onclick="showAccessStudent('${s.id}')">${safe(s.full_name)} · ${safe(s.code||"Sin código")}</button>`
  ).join("");
 }
@@ -428,7 +428,7 @@ async function quickPay(studentId){
  const debt=Math.max(0,fee-paid);
 
  if(debt<=0){
-  alert("El socio ya está al día.");
+  alert("El alumno ya está al día.");
   return;
  }
 
@@ -504,7 +504,7 @@ function printStudentReport(){
  html+='<h2>ZEUS GYM - LISTADO DE ALUMNOS</h2>';
  html+='<p>Período: '+period+'</p>';
  html+='<table border="1" cellpadding="8" cellspacing="0">';
- html+='<tr><th>Socio</th><th>Código</th><th>Cuota</th><th>Pagado</th><th>Deuda</th><th>Estado</th></tr>';
+ html+='<tr><th>Alumno</th><th>Código</th><th>Cuota</th><th>Pagado</th><th>Deuda</th><th>Estado</th></tr>';
 
  rows.forEach(s=>{
   html+='<tr><td>'+safe(s.name)+'</td><td>'+safe(s.code)+'</td><td>'+money(s.fee)+'</td><td>'+money(s.paid)+'</td><td>'+money(s.debt)+'</td><td>'+(s.debt>0?'CON DEUDA':'AL DÍA')+'</td></tr>';
@@ -525,7 +525,7 @@ function printStudentReport(){
 function downloadStudentReport(){
  const rows=getStudentReportRows();
  const data=[
-  ["Socio","Código","Cuota","Pagado","Deuda","Estado"]
+  ["Alumno","Código","Cuota","Pagado","Deuda","Estado"]
  ];
 
  rows.forEach(s=>{
@@ -543,7 +543,7 @@ function downloadStudentReport(){
  const url=URL.createObjectURL(blob);
  const link=document.createElement("a");
  link.href=url;
- link.download="ZEUS_GYM_socios_"+periodNow()+".csv";
+ link.download="ZEUS_GYM_alumnos_"+periodNow()+".csv";
  document.body.appendChild(link);
  link.click();
  link.remove();
@@ -623,7 +623,7 @@ async function addPayment(){
  const payment_method=document.getElementById("method").value.trim();
 
  if(!student_id||!period||!Number.isInteger(amount)||amount<=0){
-  alert("Seleccioná socio, mes e importe válido.");
+  alert("Seleccioná alumno, mes e importe válido.");
   return;
  }
 
