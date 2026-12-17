@@ -363,6 +363,10 @@ button.danger:hover{
 <button onclick="printStudentReport()">Imprimir listado de alumnos</button>
 <button onclick="downloadStudentReport()">Descargar listado CSV</button>
   <button onclick="downloadBackup()">Descargar copia de seguridad</button>
+  <hr>
+<h3>RECUPERAR COPIA DE SEGURIDAD</h3>
+<input type="file" id="backupFile" accept=".json,application/json">
+<button onclick="restoreBackup()">Recuperar datos</button>
 <hr>
 <h3>Historial de pagos</h3>
 <div id="paymentsList"></div>
