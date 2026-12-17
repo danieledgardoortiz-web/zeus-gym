@@ -315,7 +315,9 @@ button.danger:hover{
 
 <div class="card">
 <h3>Registrar pago</h3>
-<select id="payStudent"><option value="">Seleccionar alumno</option></select>
+<select id="payStudent" onchange="updatePaymentPreview(true)">
+  <option value="">Seleccionar alumno</option>
+</select>
 <label>Mes que abona</label>
 <input id="period" type="month">
 <label>Importe recibido ($)</label>
