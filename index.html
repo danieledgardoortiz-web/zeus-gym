@@ -1166,13 +1166,22 @@ function renderStudents(){
 async function addPayment(){
  const student_id=document.getElementById("payStudent").value;
  const period=document.getElementById("period").value;
+ const days_per_week=Number(document.getElementById("paymentDays").value);
  const amount=Number(document.getElementById("amount").value);
  const payment_method=document.getElementById("method").value.trim();
 
- if(!student_id||!period||!Number.isInteger(amount)||amount<=0){
-  alert("Seleccioná alumno, mes e importe válido.");
+ if(!student_id||!period||!days_per_week||!Number.isInteger(amount)||amount<=0){
+  alert("Seleccioná alumno, mes, días e importe válido.");
   return;
  }
+
+ if(!payment_method){
+  alert("Ingresá el medio de pago.");
+  return;
+ }
+
+ const student=students.find(s=>s.id===student_id);
+ const previousDays=getStudentDays(student,period);
 
  const {data:{user}}=await db.auth.getUser();
 
@@ -1190,11 +1199,39 @@ async function addPayment(){
   return;
  }
 
+ if(days_per_week!==previousDays){
+  const effective_from=period+"-01";
+  const existing=scheduleChanges.find(x=>
+   x.student_id===student_id && x.effective_from===effective_from
+  );
+
+  let result;
+
+  if(existing){
+   result=await db.from("student_schedule_changes")
+    .update({days_per_week})
+    .eq("id",existing.id);
+  }else{
+   result=await db.from("student_schedule_changes").insert({
+    student_id,
+    days_per_week,
+    effective_from
+   });
+  }
+
+  if(result.error){
+   alert("El pago se registró, pero no se pudo guardar el cambio de días: "+result.error.message);
+   await loadData();
+   return;
+  }
+ }
+
  document.getElementById("amount").value="";
  document.getElementById("method").value="";
  document.getElementById("paymentMsg").textContent="Pago registrado correctamente.";
 
  await loadData();
+ updatePaymentPreview(true);
 }
 function localDateKey(value){
  return String(value||"").slice(0,10);
