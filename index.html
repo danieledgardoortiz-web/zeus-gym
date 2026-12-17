@@ -679,6 +679,39 @@ function fillStudentSelect(){
   sel.innerHTML+=`<option value="${s.id}">${safe(s.full_name)} (${safe(s.code)})</option>`;
  });
 }
+  function updatePaymentPreview(resetDays=true){
+ const studentId=document.getElementById("payStudent").value;
+ const period=document.getElementById("period").value;
+ const daysSelect=document.getElementById("paymentDays");
+ const box=document.getElementById("paymentPreview");
+
+ if(!studentId||!period){
+  box.innerHTML="";
+  daysSelect.disabled=true;
+  return;
+ }
+
+ const student=students.find(s=>s.id===studentId);
+ if(!student)return;
+
+ if(resetDays){
+  const currentDays=getStudentDays(student,period);
+  daysSelect.innerHTML="";
+  for(let d=1;d<=5;d++){
+   daysSelect.innerHTML+=`<option value="${d}">${d} ${d===1?"día":"días"} por semana</option>`;
+  }
+  daysSelect.value=String(currentDays);
+  daysSelect.disabled=false;
+ }
+
+ const days=Number(daysSelect.value);
+ const fee=getStudentFee(student,period,days);
+ const paid=paidFor(studentId,period);
+ const debt=Math.max(0,fee-paid);
+
+ box.innerHTML=`<p><b>Cuota del mes:</b> ${money(fee)}</p><p><b>Ya pagó:</b> ${money(paid)}</p><p><b>Saldo pendiente:</b> ${money(debt)}</p>`;
+ document.getElementById("amount").value=debt;
+  }
 
 /* CONTROL DE ACCESO MEJORADO */
 
