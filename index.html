@@ -562,7 +562,7 @@ function getRate(days,period){
 }
 
 function getStudentFee(student,period,daysOverride=null){
- const fullFee=getRate(getStudentDays(student,period),period);
+ const fullFee=getRate(daysOverride===null?getStudentDays(student,period):daysOverride,period);
  if(!student.start_date||student.start_date.slice(0,7)!==period)return fullFee;
 
  const parts=student.start_date.split("-").map(Number);
