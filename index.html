@@ -274,6 +274,36 @@ button.danger:hover{
 <option value="4">4 días - $31.000</option>
 <option value="5">5 días - $32.000</option>
 </select>
+<label>¿Registrar el pago de ingreso ahora?</label>
+<select id="initialPayment">
+  <option value="no">No, solamente cargar al alumno</option>
+  <option value="si">Sí, también registrar un pago</option>
+</select>
+
+<div id="initialPaymentFields" style="display:none">
+  <label>Mes que abona</label>
+  <input id="initialPeriod" type="month">
+  <label>Importe recibido ($)</label>
+  <input id="initialAmount" type="number" min="1" placeholder="Importe del pago">
+  <label>Medio de pago</label>
+  <input id="initialMethod" placeholder="Efectivo, transferencia...">
+</div>
+
+<label>¿Registrar el pago de ingreso ahora?</label>
+<select id="initialPayment">
+  <option value="no">No, solamente cargar al alumno</option>
+  <option value="si">Sí, también registrar un pago</option>
+</select>
+
+<div id="initialPaymentFields" style="display:none">
+  <label>Mes que abona</label>
+  <input id="initialPeriod" type="month">
+  <label>Importe recibido ($)</label>
+  <input id="initialAmount" type="number" min="1" placeholder="Importe del pago">
+  <label>Medio de pago</label>
+  <input id="initialMethod" placeholder="Efectivo, transferencia...">
+</div>
+
 <button onclick="addStudent()">Guardar alumno</button>
 <p id="studentMsg" class="small"></p>
 </div>
