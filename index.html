@@ -545,8 +545,16 @@ function getRate(days,period){
 
  return [0,28000,29000,30000,31000,32000][days];
 }
-  function getStudentFee(student,period){
- const fullFee=getRate(student.days_per_week,period);
+  function getStudentDays(student,period){
+ const limit=period+"-01";
+ const changes=scheduleChanges
+  .filter(x=>x.student_id===student.id && x.effective_from<=limit)
+  .sort((a,b)=>a.effective_from.localeCompare(b.effective_from));
+ return changes.length ? Number(changes[changes.length-1].days_per_week) : Number(student.days_per_week);
+}
+
+function getStudentFee(student,period){
+ const fullFee=getRate(getStudentDays(student,period),period);
  if(!student.start_date||student.start_date.slice(0,7)!==period)return fullFee;
 
  const parts=student.start_date.split("-").map(Number);
@@ -564,7 +572,7 @@ function getRate(days,period){
  }
 
  return Math.round(fullFee*Math.min(mondays,2)*0.25);
-  }
+}
 
 function nextMonth(){
  const d=new Date();
