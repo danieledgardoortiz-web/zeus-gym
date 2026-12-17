@@ -393,6 +393,28 @@ document.getElementById("period").value = periodNow();
 function safe(s){
  return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+  function downloadBackup(){
+ const backup={
+  fecha_de_respaldo:new Date().toISOString(),
+  gimnasio:"ZEUS GYM",
+  alumnos:students,
+  pagos:payments,
+  tarifas:rates,
+  cierres_de_caja:cashClosings,
+  cambios_de_dias:scheduleChanges
+ };
+
+ const content=JSON.stringify(backup,null,2);
+ const blob=new Blob([content],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="ZEUS_GYM_respaldo_"+new Date().toISOString().slice(0,10)+".json";
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ URL.revokeObjectURL(url);
+  }
 
 async function login(){
  const email=document.getElementById("email").value.trim();
