@@ -319,7 +319,7 @@ button.danger:hover{
   <option value="">Seleccionar alumno</option>
 </select>
 <label>Mes que abona</label>
-<input id="period" type="month">
+<input id="period" type="month" onchange="updatePaymentPreview(true)">>
 <label>Importe recibido ($)</label>
 <input id="amount" type="number" min="1" placeholder="Importe del pago">
 <input id="method" placeholder="Medio de pago (efectivo, transferencia...)">
