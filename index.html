@@ -698,7 +698,7 @@ function fillStudentSelect(){
  html+='<p><b>Código:</b> '+safe(s.code||"Sin código")+'</p>';
  html+='<p><b>Teléfono:</b> '+safe(s.phone||"Sin teléfono")+'</p>';
  html+='<p><b>Fecha de ingreso:</b> '+(s.start_date||"Sin registrar")+'</p>';
- html+='<p><b>Días por semana:</b> '+s.days_per_week+'</p>';
+ html+='<p><b>Días por semana:</b> '+getStudentDays(s,period)+'</p>';
  html+='<hr><b>Situación de cuota - '+period+'</b>';
  html+='<p>Cuota: '+money(fee)+'</p>';
  html+='<p>Pagado: '+money(paid)+'</p>';
@@ -723,6 +723,10 @@ function fillStudentSelect(){
  if(!s)return;
 
  const box=document.getElementById("studentProfile");
+ const currentPeriod=periodNow();
+ const nextDate=new Date(currentPeriod+"-01T00:00:00");
+ nextDate.setMonth(nextDate.getMonth()+1);
+ const nextPeriod=nextDate.getFullYear()+"-"+String(nextDate.getMonth()+1).padStart(2,"0");
 
  let html='<div class="card">';
  html+='<h3>EDITAR DATOS DEL ALUMNO</h3>';
@@ -730,10 +734,11 @@ function fillStudentSelect(){
  html+='<input id="editName" value="'+safe(s.full_name)+'">';
  html+='<label>Teléfono</label>';
  html+='<input id="editPhone" value="'+safe(s.phone||"")+'">';
- html+='<label>Días por semana</label>';
+ html+='<p><b>Días actuales:</b> '+getStudentDays(s,currentPeriod)+' por semana</p>';
+ html+='<label>Días por semana desde '+nextPeriod+'</label>';
  html+='<select id="editDays">';
  for(let d=1;d<=5;d++){
-  html+='<option value="'+d+'" '+(Number(s.days_per_week)===d?'selected':'')+'>'+d+' '+(d===1?'día':'días')+'</option>';
+  html+='<option value="'+d+'" '+(getStudentDays(s,nextPeriod)===d?'selected':'')+'>'+d+' '+(d===1?'día':'días')+'</option>';
  }
  html+='</select>';
  html+='<button onclick="saveStudentChanges(\''+s.id+'\')">Guardar cambios</button>';
@@ -759,16 +764,47 @@ async function saveStudentChanges(studentId){
   return;
  }
 
+ const currentPeriod=periodNow();
+ const nextDate=new Date(currentPeriod+"-01T00:00:00");
+ nextDate.setMonth(nextDate.getMonth()+1);
+ const nextPeriod=nextDate.getFullYear()+"-"+String(nextDate.getMonth()+1).padStart(2,"0");
+ const effective_from=nextPeriod+"-01";
+
  const {error}=await db.from("students")
-  .update({full_name,phone,days_per_week})
+  .update({full_name,phone})
   .eq("id",studentId);
 
  if(error){
-  alert("Error guardando los cambios: "+error.message);
+  alert("Error guardando los datos: "+error.message);
   return;
  }
 
- alert("Datos del alumno actualizados correctamente.");
+ const s=students.find(x=>x.id===studentId);
+ const currentScheduledDays=getStudentDays(s,nextPeriod);
+
+ if(days_per_week!==currentScheduledDays){
+  const existing=scheduleChanges.find(x=>x.student_id===studentId && x.effective_from===effective_from);
+
+  let result;
+
+  if(existing){
+   result=await db.from("student_schedule_changes")
+    .update({days_per_week})
+    .eq("id",existing.id);
+  }else{
+   result=await db.from("student_schedule_changes")
+    .insert({student_id:studentId,days_per_week,effective_from});
+  }
+
+  if(result.error){
+   alert("Los datos personales se guardaron, pero hubo un error al programar los días: "+result.error.message);
+   await loadData();
+   showStudentProfile(studentId);
+   return;
+  }
+ }
+
+ alert("Datos actualizados. Los nuevos días se aplicarán desde "+nextPeriod+".");
  await loadData();
  showStudentProfile(studentId);
 }
