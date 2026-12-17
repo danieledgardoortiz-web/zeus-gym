@@ -370,6 +370,7 @@ let students = [];
 let payments = [];
 let rates = [];
 let cashClosings = [];
+  let scheduleChanges = [];
 
 const money = n => "$" + Number(n||0).toLocaleString("es-AR");
 
@@ -421,14 +422,15 @@ async function startApp(){
 }
 
 async function loadData(){
- const [s,p,r,c]=await Promise.all([
+ const [s,p,r,c,sc]=await Promise.all([
   db.from("students").select("*").order("full_name"),
   db.from("payments").select("*").order("paid_at",{ascending:false}),
   db.from("fee_rates").select("*").order("valid_from",{ascending:false}),
-  db.from("cash_closings").select("*").order("closing_date",{ascending:false})
+  db.from("cash_closings").select("*").order("closing_date",{ascending:false}),
+db.from("student_schedule_changes").select("*").order("effective_from",{ascending:true})
 ]);
 
- if(s.error||p.error||r.error||c.error){
+ if(s.error||p.error||r.error||c.error||sc.error){
   alert("Error cargando datos: "+(s.error||p.error||r.error||c.error).message);
   return;
  }
@@ -437,6 +439,7 @@ async function loadData(){
  payments=p.data||[];
  rates=r.data||[];
 cashClosings=c.data||[];
+  scheduleChanges=sc.data||[];
 
 fillRateInputs();
 fillDaysSelect();
