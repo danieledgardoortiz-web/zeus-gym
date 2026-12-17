@@ -805,7 +805,7 @@ async function quickPay(studentId){
  const q=document.getElementById("search").value.toLowerCase().trim();
 
  return students.filter(s=>{
-  const fee=getRate(s.days_per_week,period);
+  const fee=getStudentFee(s,period);
   const paid=paidFor(s.id,period);
   const debt=Math.max(0,fee-paid);
 
@@ -815,7 +815,7 @@ async function quickPay(studentId){
 
   return matchesSearch&&(!window.filterDebt||debt>0);
  }).map(s=>{
-  const fee=getRate(s.days_per_week,period);
+  const fee=getStudentFee(s,period);
   const paid=paidFor(s.id,period);
   return {
    name:s.full_name,
@@ -825,7 +825,7 @@ async function quickPay(studentId){
    debt:Math.max(0,fee-paid)
   };
  });
-}
+ }
 
 function printStudentReport(){
  const rows=getStudentReportRows();
