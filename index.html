@@ -1095,7 +1095,7 @@ function renderStudents(){
    <b>${safe(s.full_name)}</b> ${s.active?"":"(Inactivo)"}<br>
    <button onclick="showStudentProfile('${s.id}')">VER FICHA</button><br>
    <span class="small">Código: ${safe(s.code)}</span><br>
-   <span class="small">${s.days_per_week} días por semana</span><br>
+   <span class="small">${getStudentDays(s,period)} días por semana</span><br>
    <span class="small">Fecha de ingreso: ${s.start_date||"Sin registrar"}</span><br>
    Cuota: ${money(fee)} · Pagado: ${money(paid)}<br>
    <span class="amount">Saldo pendiente: ${money(debt)}</span><br>
