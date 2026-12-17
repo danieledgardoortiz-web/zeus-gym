@@ -704,6 +704,19 @@ function fillStudentSelect(){
  html+='<p>Pagado: '+money(paid)+'</p>';
  html+='<p><b>Saldo pendiente: '+money(debt)+'</b></p>';
  html+='<hr><b>Historial de pagos</b>';
+   const futureChanges=scheduleChanges
+ .filter(x=>x.student_id===s.id && x.effective_from>period+"-01")
+ .sort((a,b)=>a.effective_from.localeCompare(b.effective_from));
+
+ html+='<hr><b>CAMBIOS PROGRAMADOS</b>';
+
+ if(futureChanges.length===0){
+  html+='<p>Sin cambios programados.</p>';
+ }else{
+  futureChanges.forEach(x=>{
+   html+='<p>Desde '+x.effective_from.slice(0,7)+': '+x.days_per_week+' días por semana</p>';
+  });
+ }
 
  if(history.length===0)html+='<p>Sin pagos registrados.</p>';
 
