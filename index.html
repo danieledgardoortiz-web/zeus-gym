@@ -275,7 +275,7 @@ button.danger:hover{
 <option value="5">5 días - $32.000</option>
 </select>
 <label>¿Registrar el pago de ingreso ahora?</label>
-<select id="initialPayment">
+<select id="initialPayment" onchange="document.getElementById('initialPaymentFields').style.display=this.value==='si'?'block':'none'">
   <option value="no">No, solamente cargar al alumno</option>
   <option value="si">Sí, también registrar un pago</option>
 </select>
