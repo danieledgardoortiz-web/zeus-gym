@@ -689,6 +689,38 @@ async function saveStudentChanges(studentId){
  await loadData();
  showStudentProfile(studentId);
 }
+  function checkAccess(){
+ const input=document.getElementById("scanCode").value.trim().toLowerCase();
+ const box=document.getElementById("accessResult");
+
+ if(!input){
+  box.innerHTML="";
+  return;
+ }
+
+ const matches=students.filter(s=>
+  String(s.full_name||"").toLowerCase().includes(input) ||
+  String(s.code||"").toLowerCase().includes(input)
+ );
+
+ if(matches.length===0){
+  box.innerHTML='<p class="status bad">NO SE ENCONTRÓ NINGÚN ALUMNO</p>';
+  return;
+ }
+
+ if(matches.length===1){
+  showAccessStudent(matches[0].id);
+  return;
+ }
+
+ box.innerHTML=matches.map(s=>`
+  <div class="item">
+   <b>${safe(s.full_name)}</b><br>
+   Código: ${safe(s.code)}
+   <button onclick="showAccessStudent('${s.id}')">Seleccionar alumno</button>
+  </div>
+ `).join("");
+  }
 function showAccessStudent(studentId){
  const box=document.getElementById("accessResult");
  const s=students.find(x=>x.id===studentId);
