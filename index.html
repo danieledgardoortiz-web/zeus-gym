@@ -561,7 +561,7 @@ function getRate(days,period){
  return changes.length ? Number(changes[changes.length-1].days_per_week) : Number(student.days_per_week);
 }
 
-function getStudentFee(student,period){
+function getStudentFee(student,period,daysOverride=null){
  const fullFee=getRate(getStudentDays(student,period),period);
  if(!student.start_date||student.start_date.slice(0,7)!==period)return fullFee;
 
