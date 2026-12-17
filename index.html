@@ -812,6 +812,7 @@ function fillStudentSelect(){
  const fee=getStudentFee(s,period);
  const paid=paidFor(s.id,period);
  const debt=Math.max(0,fee-paid);
+   const excess=Math.max(0,paid-fee);
 
  const history=payments
   .filter(p=>p.student_id===s.id)
@@ -827,6 +828,7 @@ function fillStudentSelect(){
  html+='<hr><b>Situación de cuota - '+period+'</b>';
  html+='<p>Cuota: '+money(fee)+'</p>';
  html+='<p>Pagado: '+money(paid)+'</p>';
+   html+='<p>Excedente: '+money(excess)+'</p>';
  html+='<p><b>Saldo pendiente: '+money(debt)+'</b></p>';
  html+='<hr><b>Historial de pagos</b>';
    const futureChanges=scheduleChanges
