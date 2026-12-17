@@ -1241,7 +1241,7 @@ function renderStudents(){
    Cuota: ${money(fee)} · Pagado: ${money(paid)}<br>
    <span class="amount">Saldo pendiente: ${money(debt)}</span><br>
    <span style="font-weight:bold;color:${debt>0?'#dc2626':'#16a34a'}">
-   ${debt>0?'CON DEUDA':'AL DÍA'}
+   ${debt>0?'CON DEUDA':excess>0?'EXCEDENTE: '+money(excess):'AL DÍA'}
    </span><br>
    <span class="small">Último pago: ${lastPayment?safe(lastPayment.paid_at):"Sin pagos registrados"}</span>
   </div>`;
