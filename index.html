@@ -452,30 +452,81 @@ async function addStudent(){
  const full_name=document.getElementById("name").value.trim();
  const phone=document.getElementById("phone").value.trim();
  const days_per_week=Number(document.getElementById("days").value);
-  const start_date=document.getElementById("startDate").value;
+ const start_date=document.getElementById("startDate").value;
+ const registerPayment=document.getElementById("initialPayment").value==="si";
 
  if(!full_name){
   alert("Ingresá el nombre del alumno.");
   return;
-}
+ }
 
-if(!start_date){
+ if(!start_date){
   alert("Ingresá la fecha de ingreso.");
   return;
-}
+ }
 
- const {error}=await db.from("students").insert({
+ let period=document.getElementById("initialPeriod").value;
+ const amount=Number(document.getElementById("initialAmount").value);
+ const payment_method=document.getElementById("initialMethod").value.trim();
+
+ if(registerPayment){
+  if(!period)period=start_date.slice(0,7);
+
+  if(period<periodNow()||period>nextMonth()){
+   alert("El pago puede corresponder al mes actual o al siguiente.");
+   return;
+  }
+
+  if(!Number.isInteger(amount)||amount<=0){
+   alert("Ingresá un importe válido.");
+   return;
+  }
+
+  if(!payment_method){
+   alert("Ingresá el medio de pago.");
+   return;
+  }
+ }
+
+ const {data:student,error}=await db.from("students").insert({
   full_name,phone,days_per_week,start_date
- });
+ }).select().single();
 
  if(error){
-  alert("Error: "+error.message);
+  alert("Error guardando alumno: "+error.message);
   return;
+ }
+
+ if(registerPayment){
+  const {data:{user}}=await db.auth.getUser();
+
+  const {error:paymentError}=await db.from("payments").insert({
+   student_id:student.id,
+   period_month:period+"-01",
+   amount,
+   payment_method,
+   created_by:user.id,
+   created_by_name:user.email
+  });
+
+  if(paymentError){
+   alert("El alumno se guardó, pero no se pudo registrar el pago: "+paymentError.message);
+   await loadData();
+   return;
+  }
  }
 
  document.getElementById("name").value="";
  document.getElementById("phone").value="";
- document.getElementById("studentMsg").textContent="alumno guardado correctamente.";
+ document.getElementById("startDate").value="";
+ document.getElementById("initialAmount").value="";
+ document.getElementById("initialMethod").value="";
+ document.getElementById("initialPeriod").value="";
+ document.getElementById("initialPayment").value="no";
+ document.getElementById("initialPaymentFields").style.display="none";
+
+ document.getElementById("studentMsg").textContent=
+  registerPayment?"Alumno y pago registrados correctamente.":"Alumno guardado correctamente.";
 
  await loadData();
 }
