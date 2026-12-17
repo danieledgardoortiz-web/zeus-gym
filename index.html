@@ -397,6 +397,63 @@ document.getElementById("period").value = periodNow();
 function safe(s){
  return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+  async function restoreBackup(){
+ const file=document.getElementById("backupFile").files[0];
+
+ if(!file){
+  alert("Primero seleccioná el archivo de respaldo.");
+  return;
+ }
+
+ if(!confirm("Se agregarán los datos que falten. No se borrarán ni reemplazarán los actuales. ¿Continuar?"))return;
+
+ try{
+  const backup=JSON.parse(await file.text());
+
+  if(backup.gimnasio!=="ZEUS GYM"||
+     !Array.isArray(backup.alumnos)||
+     !Array.isArray(backup.pagos)||
+     !Array.isArray(backup.tarifas)||
+     !Array.isArray(backup.cierres_de_caja)||
+     !Array.isArray(backup.cambios_de_dias)){
+   alert("El archivo no es un respaldo válido de ZEUS GYM.");
+   return;
+  }
+
+  async function importar(tabla,filas){
+   if(!filas.length)return 0;
+
+   const {data:actuales,error:consultaError}=await db
+    .from(tabla).select("id");
+
+   if(consultaError)throw consultaError;
+
+   const existentes=new Set((actuales||[]).map(x=>x.id));
+   const nuevos=filas.filter(x=>x.id&&!existentes.has(x.id));
+
+   if(!nuevos.length)return 0;
+
+   const {error}=await db.from(tabla).insert(nuevos);
+
+   if(error)throw error;
+
+   return nuevos.length;
+  }
+
+  const alumnos=await importar("students",backup.alumnos);
+  const tarifas=await importar("fee_rates",backup.tarifas);
+  const cambios=await importar("student_schedule_changes",backup.cambios_de_dias);
+  const pagos=await importar("payments",backup.pagos);
+  const cierres=await importar("cash_closings",backup.cierres_de_caja);
+
+  await loadData();
+
+  alert("Respaldo recuperado correctamente.\n\nAlumnos: "+alumnos+"\nTarifas: "+tarifas+"\nCambios de días: "+cambios+"\nPagos: "+pagos+"\nCierres de caja: "+cierres);
+
+ }catch(error){
+  alert("No se pudo completar la recuperación: "+error.message);
+ }
+  }
   function downloadBackup(){
  const backup={
   fecha_de_respaldo:new Date().toISOString(),
