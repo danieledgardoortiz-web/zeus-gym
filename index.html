@@ -525,7 +525,7 @@ db.from("student_schedule_changes").select("*").order("effective_from",{ascendin
 ]);
 
  if(s.error||p.error||r.error||c.error||sc.error){
-  alert("Error cargando datos: "+(s.error||p.error||r.error||c.error).message);
+  alert("Error cargando datos: "+(s.error||p.error||r.error||c.error||sc.error).message);
   return;
  }
 
