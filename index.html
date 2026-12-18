@@ -700,7 +700,7 @@ label{color:#e8e8e8}
 <input id="name" placeholder="Nombre y apellido">
 <input id="phone" placeholder="Teléfono (opcional)">
   <label>Fecha de ingreso</label>
-<input id="startDate" type="date">
+<input id="startDate" type="date" onclick="this.showPicker()">
   
 <label>Días por semana</label>
 <select id="days">
@@ -718,7 +718,7 @@ label{color:#e8e8e8}
 
 <div id="initialPaymentFields" style="display:none">
   <label>Mes que abona</label>
-  <input id="initialPeriod" type="month">
+  <input id="initialPeriod" type="month" onclick="this.showPicker()">
   <label>Importe recibido ($)</label>
   <input id="initialAmount" type="number" min="1" placeholder="Importe del pago">
   <label>Medio de pago</label>
