@@ -3353,7 +3353,50 @@ function renderInformesEvolution(){
       <p style="font-size:11px;color:#999">Alumnos distintos que realizaron al menos un pago en cada mes. No representa el total de alumnos activos.</p>
     </div>`;
 }
+/* COMPARACIÓN DE RECAUDACIÓN MENSUAL */
 
+function renderInformesComparison(){
+  const evolution=document.getElementById("reportsEvolution");
+  if(!evolution)return;
+
+  const [year,month]=periodNow().split("-").map(Number);
+  const currentKey=year+"-"+String(month).padStart(2,"0");
+
+  const previousDate=new Date(year,month-2,1);
+  const previousKey=previousDate.getFullYear()+"-"+String(previousDate.getMonth()+1).padStart(2,"0");
+
+  const sumMonth=key=>payments
+    .filter(p=>p.status==="active" && String(p.paid_at||"").slice(0,7)===key)
+    .reduce((sum,p)=>sum+Number(p.amount||0),0);
+
+  const current=sumMonth(currentKey);
+  const previous=sumMonth(previousKey);
+  const difference=current-previous;
+  const percent=previous>0?(difference/previous)*100:null;
+
+  const color=difference>=0?"#54d68b":"#ff7777";
+  const sign=difference>0?"+":"";
+
+  let comparison=document.getElementById("reportsComparison");
+  if(!comparison){
+    comparison=document.createElement("div");
+    comparison.id="reportsComparison";
+    evolution.appendChild(comparison);
+  }
+
+  comparison.innerHTML=`
+    <div style="background:#191919;border:1px solid #444;border-radius:14px;padding:16px;margin-top:12px;color:white">
+      <h3 style="color:#f5c400;margin-top:0">COMPARACIÓN CON EL MES ANTERIOR</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div><small style="color:#aaa">MES ANTERIOR</small><div style="font-size:20px;font-weight:bold">${money(previous)}</div></div>
+        <div><small style="color:#aaa">MES ACTUAL</small><div style="font-size:20px;font-weight:bold">${money(current)}</div></div>
+      </div>
+      <hr style="border-color:#444;margin:15px 0">
+      <small style="color:#aaa">DIFERENCIA</small>
+      <div style="font-size:25px;font-weight:bold;color:${color}">${sign}${money(difference)}</div>
+      <div style="color:${color};font-weight:bold">${percent===null?"Sin comparación porcentual":sign+percent.toFixed(1)+"%"}</div>
+    </div>`;
+}
 const zeusOriginalDashboard=renderInformesDashboard;
 renderInformesDashboard=function(){
   zeusOriginalDashboard();
