@@ -769,7 +769,12 @@ label{color:#e8e8e8}
 
 <label>Importe recibido ($)</label>
 <input id="amount" type="number" min="1" placeholder="Importe del pago">
-<input id="method" placeholder="Medio de pago (efectivo, transferencia...)">
+<select id="method">
+  <option value="">Seleccionar medio de pago</option>
+  <option value="Efectivo">Efectivo</option>
+  <option value="Transferencia">Transferencia</option>
+  <option value="Otro">Otro</option>
+</select>
 <button onclick="addPayment()">Registrar pago</button>
 <p id="paymentMsg" class="small"></p>
 </div>
