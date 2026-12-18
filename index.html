@@ -695,45 +695,79 @@ label{color:#e8e8e8}
 <h3>AVISOS DE COBRO</h3>
 <div id="collectionPanel">Cargando cobranzas...</div>
  </div>
-<div class="card">
-<h3>Nuevo alumno</h3>
-<input id="name" placeholder="Nombre y apellido">
-<input id="phone" placeholder="Teléfono (opcional)">
-  <label>Fecha de ingreso</label>
-<input id="startDate" type="date" onclick="this.showPicker()">
-  
-<label>Días por semana</label>
-<select id="days">
-<option value="1">1 día - $28.000</option>
-<option value="2">2 días - $29.000</option>
-<option value="3" selected>3 días - $30.000</option>
-<option value="4">4 días - $31.000</option>
-<option value="5">5 días - $32.000</option>
-</select>
-<label>¿Registrar el pago de ingreso ahora?</label>
-<select id="initialPayment" onchange="document.getElementById('initialPaymentFields').style.display=this.value==='si'?'block':'none'">
-  <option value="no">No, solamente cargar al alumno</option>
-  <option value="si">Sí, también registrar un pago</option>
-</select>
 
-<div id="initialPaymentFields" style="display:none">
-  <label>Mes que abona</label>
-  <input id="initialPeriod" type="month" onclick="this.showPicker()">
-  <label>Importe recibido ($)</label>
-  <input id="initialAmount" type="number" min="1" placeholder="Importe del pago">
-  <label>Medio de pago</label>
-<select id="initialMethod">
-  <option value="">Seleccionar medio de pago</option>
-  <option value="Efectivo">Efectivo</option>
-  <option value="Transferencia">Transferencia</option>
-  <option value="Otro">Otro</option>
-</select>
+<div class="card new-student-card">
+<h3>Nuevo alumno</h3>
+
+<div class="new-student-section">
+  <h4>1. Datos personales</h4>
+  <div class="new-student-grid">
+    <div class="new-student-field">
+      <label for="name">Nombre y apellido</label>
+      <input id="name" placeholder="Ingresar nombre completo">
+    </div>
+    <div class="new-student-field">
+      <label for="phone">Teléfono (opcional)</label>
+      <input id="phone" placeholder="Ingresar teléfono">
+    </div>
+  </div>
 </div>
 
+<div class="new-student-section">
+  <h4>2. Ingreso y actividad</h4>
+  <div class="new-student-grid">
+    <div class="new-student-field">
+      <label for="startDate">Fecha de ingreso</label>
+      <input id="startDate" type="date" onclick="this.showPicker()">
+    </div>
+    <div class="new-student-field">
+      <label for="days">Días por semana</label>
+      <select id="days">
+        <option value="1">1 día - $28.000</option>
+        <option value="2">2 días - $29.000</option>
+        <option value="3" selected>3 días - $30.000</option>
+        <option value="4">4 días - $31.000</option>
+        <option value="5">5 días - $32.000</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="new-student-section">
+  <h4>3. Primer pago (opcional)</h4>
+  <div class="new-student-field">
+    <label for="initialPayment">¿Registrar el pago de ingreso ahora?</label>
+    <select id="initialPayment" onchange="document.getElementById('initialPaymentFields').style.display=this.value==='si'?'grid':'none'">
+      <option value="no">No, solamente cargar al alumno</option>
+      <option value="si">Sí, también registrar un pago</option>
+    </select>
+  </div>
+
+  <div id="initialPaymentFields" class="new-student-grid" style="display:none">
+    <div class="new-student-field">
+      <label for="initialPeriod">Mes que abona</label>
+      <input id="initialPeriod" type="month" onclick="this.showPicker()">
+    </div>
+    <div class="new-student-field">
+      <label for="initialAmount">Importe recibido ($)</label>
+      <input id="initialAmount" type="number" min="1" placeholder="Importe del pago">
+    </div>
+    <div class="new-student-field">
+      <label for="initialMethod">Medio de pago</label>
+      <select id="initialMethod">
+        <option value="">Seleccionar medio de pago</option>
+        <option value="Efectivo">Efectivo</option>
+        <option value="Transferencia">Transferencia</option>
+        <option value="Otro">Otro</option>
+      </select>
+    </div>
+  </div>
+</div>
 
 <button onclick="addStudent()">Guardar alumno</button>
 <p id="studentMsg" class="small"></p>
 </div>
+
 
 <div class="card">
 <h3>Administrar cuotas</h3>
