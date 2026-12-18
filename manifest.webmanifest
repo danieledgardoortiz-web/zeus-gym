@@ -8,10 +8,10 @@
   "theme_color": "#151515",
   "icons": [
     {
-      "src": "./zeus-icon.svg?v=2",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "./Personalizado_20240509_194712_0001%20(1).png?v=3",
+      "sizes": "500x500",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
