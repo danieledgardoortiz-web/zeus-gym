@@ -256,6 +256,60 @@ main{color:#f5f5f5}
 .small{color:#bdbdbd}
 label{color:#e8e8e8}
 #app .card .row > div{color:#f5f5f5}
+  /* MENU PRINCIPAL ZEUS - VERSION COMPUTADORA */
+#tabsMenu{
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:14px;
+  padding:16px;
+  background:#1c1c1c;
+  border:1px solid #333;
+  border-radius:14px;
+  margin:22px 0;
+}
+
+#tabsMenu button{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-width:0;
+  min-height:105px;
+  padding:18px 10px;
+  font-size:15px;
+  border-radius:12px;
+  border:1px solid #444;
+  background:#252525;
+  color:white;
+  transition:all .2s ease;
+}
+
+#tabsMenu button::before{
+  font-size:28px;
+  line-height:1;
+}
+
+#btn-inicio::before{content:"🏠"}
+#btn-alumnos::before{content:"👥"}
+#btn-cobranzas::before{content:"💳"}
+#btn-cuotas::before{content:"📅"}
+#btn-caja::before{content:"💰"}
+#btn-informes::before{content:"📊"}
+
+#tabsMenu button.active{
+  background:#f5c400;
+  color:#151515;
+  border-color:#f5c400;
+  box-shadow:0 4px 12px #f5c40040;
+}
+
+@media(max-width:900px){
+  #tabsMenu{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:520px){
+  #tabsMenu{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
