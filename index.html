@@ -489,6 +489,181 @@ label{color:#e8e8e8}
   border-radius:8px;
   font-weight:bold;
 }
+  
+/* LISTADO DE ALUMNOS - TARJETAS ZEUS */
+#tab-alumnos .student-summary{
+  background:#252525;
+  border:1px solid #444;
+  border-left:6px solid #f5c400;
+  border-radius:12px;
+  padding:20px;
+  margin-bottom:20px;
+  color:#fff;
+}
+
+#tab-alumnos .student-summary h3{
+  color:#f5c400;
+  margin-top:0;
+}
+
+#tab-alumnos .student-summary-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin:16px 0;
+}
+
+#tab-alumnos .student-summary-grid>div{
+  background:#1c1c1c;
+  border-radius:9px;
+  padding:14px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+#tab-alumnos .student-summary-grid strong{
+  color:#f5c400;
+  font-size:24px;
+}
+
+#tab-alumnos .student-list-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:18px 0;
+}
+
+#tab-alumnos .student-list-actions button{
+  min-height:42px;
+}
+
+#tab-alumnos .student-count{
+  color:#ccc;
+  margin:16px 0;
+}
+
+#tab-alumnos .student-list-card{
+  background:#252525;
+  border:1px solid #444;
+  border-left:5px solid #f5c400;
+  border-radius:12px;
+  padding:20px;
+  margin:14px 0;
+  color:#fff;
+}
+
+#tab-alumnos .student-list-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:14px;
+}
+
+#tab-alumnos .student-list-heading>strong{
+  font-size:21px;
+  color:#fff;
+}
+
+#tab-alumnos .student-status{
+  padding:6px 12px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+}
+
+#tab-alumnos .student-status.paid{
+  background:#e5f5eb;
+  color:#126b35;
+}
+
+#tab-alumnos .student-status.debt{
+  background:#fff1c2;
+  color:#795900;
+}
+
+#tab-alumnos .student-status.inactive{
+  background:#edf0f4;
+  color:#596273;
+}
+
+#tab-alumnos .student-list-details{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 22px;
+  color:#ccc;
+  font-size:14px;
+  padding-bottom:14px;
+  border-bottom:1px solid #444;
+}
+
+#tab-alumnos .student-list-money{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin:16px 0;
+}
+
+#tab-alumnos .student-list-money>div{
+  background:#1c1c1c;
+  padding:13px;
+  border-radius:8px;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+
+#tab-alumnos .student-list-money span{
+  color:#ccc;
+  font-size:13px;
+}
+
+#tab-alumnos .student-list-money b{
+  color:#fff;
+  font-size:18px;
+}
+
+#tab-alumnos .student-list-money .student-debt{
+  color:#f5c400;
+  font-size:21px;
+}
+
+#tab-alumnos .student-list-footer{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:14px;
+}
+
+#tab-alumnos .student-list-footer button,
+#tab-alumnos .student-more{
+  background:#f5c400;
+  color:#151515;
+  border:0;
+  border-radius:8px;
+  padding:12px 18px;
+  font-weight:bold;
+}
+
+#tab-alumnos .student-more{
+  display:block;
+  width:100%;
+  margin:20px 0;
+}
+
+@media(max-width:700px){
+  #tab-alumnos .student-list-money{
+    grid-template-columns:1fr;
+  }
+  #tab-alumnos .student-list-card{
+    padding:15px;
+  }
+}
+
 </style>
 </head>
 <body>
