@@ -1472,37 +1472,42 @@ function showStudentProfile(studentId){
     .filter(x=>x.student_id===s.id && x.effective_from>period+"-01")
     .sort((a,b)=>a.effective_from.localeCompare(b.effective_from));
 
-  let html='<div class="card student-profile-card">';
-  html+='<h3>FICHA DEL ALUMNO</h3>';
+  let html='<div class="card student-profile-card profile-redesign">';
 
-  html+='<div class="profile-header">';
+  html+='<div class="profile-top">';
+  html+='<div><small>FICHA DEL ALUMNO</small>';
   html+='<h2>'+safe(s.full_name)+'</h2>';
+  html+='<span class="profile-code">Código: '+safe(s.code||"Sin código")+'</span></div>';
   html+='<span class="profile-status '+(s.active===false?'inactive':'active')+'">'+(s.active===false?'INACTIVO':'ACTIVO')+'</span>';
   html+='</div>';
 
-  html+='<p><b>Código:</b> '+safe(s.code||"Sin código")+'</p>';
+  html+='<h4>DATOS PERSONALES</h4>';
+  html+='<div class="profile-info-grid">';
+  html+='<div><small>TELÉFONO</small><b>'+safe(s.phone||"Sin teléfono")+'</b></div>';
+  html+='<div><small>DNI</small><b>'+safe(s.dni||"Sin registrar")+'</b></div>';
+  html+='<div><small>FECHA DE INGRESO</small><b>'+safe(s.start_date||"Sin registrar")+'</b></div>';
+  html+='<div><small>DÍAS POR SEMANA</small><b>'+getStudentDays(s,period)+'</b></div>';
+  html+='</div>';
 
-html+='<hr><h4>DATOS PERSONALES</h4>';
-html+='<p><b>Teléfono:</b> '+safe(s.phone||"Sin teléfono")+'</p>';
-html+='<p><b>DNI:</b> '+safe(s.dni||"Sin registrar")+'</p>';
-html+='<p><b>Fecha de ingreso:</b> '+(s.start_date||"Sin registrar")+'</p>';
-html+='<p><b>Días por semana:</b> '+getStudentDays(s,period)+'</p>';
+  html+='<h4>RESUMEN DE CUOTA · '+period+'</h4>';
+  html+='<div class="profile-fee-grid">';
+  html+='<div><small>CUOTA</small><strong>'+money(fee)+'</strong></div>';
+  html+='<div><small>PAGADO</small><strong>'+money(paid)+'</strong></div>';
+  html+='<div><small>PENDIENTE</small><strong>'+money(debt)+'</strong></div>';
+  html+='<div><small>EXCEDENTE</small><strong>'+money(excess)+'</strong></div>';
+  html+='</div>';
 
-  html+='<hr><h4>RESUMEN DE CUOTA - '+period+'</h4>';
-  html+='<p><b>Cuota:</b> '+money(fee)+'</p>';
-  html+='<p><b>Pagado:</b> '+money(paid)+'</p>';
-  html+='<p><b>Saldo pendiente:</b> '+money(debt)+'</p>';
-  html+='<p><b>Excedente:</b> '+money(excess)+'</p>';
-
-  html+='<hr><h4>HISTORIAL DE PAGOS</h4>';
+  html+='<h4>HISTORIAL DE PAGOS</h4>';
 
   if(history.length===0){
-    html+='<p>Sin pagos registrados.</p>';
+    html+='<div class="profile-empty">Sin pagos registrados.</div>';
   }else{
     history.forEach(p=>{
-      html+='<div class="profile-payment">';
+      html+='<div class="profile-payment profile-payment-new">';
+      html+='<div class="profile-payment-head">';
       html+='<b>'+safe(p.period_month||"Sin período")+'</b>';
-      html+='<p>Importe: '+money(p.amount)+'</p>';
+      html+='<strong>'+money(p.amount)+'</strong>';
+      html+='</div>';
       html+='<p>Medio: '+safe(p.payment_method||"Sin medio")+'</p>';
       html+='<p>Fecha: '+safe((p.paid_at||"").slice(0,10)||"Sin fecha")+'</p>';
       html+='<p>Estado: <b>'+(p.status==="active"?"ACTIVO":"ANULADO")+'</b></p>';
@@ -1524,28 +1529,30 @@ html+='<p><b>Días por semana:</b> '+getStudentDays(s,period)+'</p>';
     });
   }
 
-  html+='<hr><h4>CAMBIOS PROGRAMADOS</h4>';
+  html+='<h4>CAMBIOS PROGRAMADOS</h4>';
 
   if(futureChanges.length===0){
-    html+='<p>Sin cambios programados.</p>';
+    html+='<div class="profile-empty">Sin cambios programados.</div>';
   }else{
     futureChanges.forEach(x=>{
-      html+='<p>Desde '+safe(x.effective_from.slice(0,7))+': '+x.days_per_week+' días por semana</p>';
+      html+='<div class="profile-change">';
+      html+='<b>Desde '+safe(x.effective_from.slice(0,7))+'</b>';
+      html+='<span>'+x.days_per_week+' días por semana</span>';
+      html+='</div>';
     });
   }
 
-  html+='<hr>';
-html+='<div class="profile-secondary-actions">';
-html+='<button class="secondary" onclick="toggleStudentStatus(\''+s.id+'\')">'+(s.active===false?'REACTIVAR ALUMNO':'DESACTIVAR ALUMNO')+'</button>';
-html+='</div>';
+  html+='<div class="profile-actions">';
+  html+='<button class="secondary" onclick="toggleStudentStatus(\''+s.id+'\')">'+(s.active===false?'REACTIVAR ALUMNO':'DESACTIVAR ALUMNO')+'</button>';
   html+='<button onclick="editStudentForm(\''+s.id+'\')">EDITAR DATOS DEL ALUMNO</button>';
-  html+='<button onclick="document.getElementById(\'studentProfile\').innerHTML=\'\'">CERRAR FICHA</button>';
+  html+='<button class="secondary" onclick="document.getElementById(\'studentProfile\').innerHTML=\'\'">CERRAR FICHA</button>';
+  html+='</div>';
+
   html+='</div>';
 
   box.innerHTML=html;
   box.scrollIntoView({behavior:"smooth",block:"start"});
-}
-
+  }
 
 function editStudentForm(studentId){
  const s=students.find(x=>x.id===studentId);
