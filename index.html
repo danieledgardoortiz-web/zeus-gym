@@ -1581,14 +1581,41 @@ function editStudentForm(studentId){
 }
 
 
+
 async function saveStudentChanges(studentId){
  const full_name=document.getElementById("editName").value.trim();
+ const dniInput=document.getElementById("editDni").value.trim();
+ const dni=dniInput.replace(/\D/g,"") || null;
  const phone=document.getElementById("editPhone").value.trim();
  const days_per_week=Number(document.getElementById("editDays").value);
 
  if(!full_name){
   alert("Ingresá el nombre del alumno.");
   return;
+ }
+
+ if(dni && !/^\d{7,8}$/.test(dni)){
+  alert("El DNI debe tener 7 u 8 números.");
+  return;
+ }
+
+ if(dni){
+  const {data:existing,error:searchError}=await db
+   .from("students")
+   .select("id,full_name")
+   .eq("dni",dni)
+   .neq("id",studentId)
+   .maybeSingle();
+
+  if(searchError){
+   alert("Error verificando el DNI: "+searchError.message);
+   return;
+  }
+
+  if(existing){
+   alert("Ese DNI ya pertenece a: "+existing.full_name);
+   return;
+  }
  }
 
  if(!Number.isInteger(days_per_week)||days_per_week<1||days_per_week>5){
@@ -1603,7 +1630,7 @@ async function saveStudentChanges(studentId){
  const effective_from=nextPeriod+"-01";
 
  const {error}=await db.from("students")
-  .update({full_name,phone})
+  .update({full_name,dni,phone})
   .eq("id",studentId);
 
  if(error){
@@ -1640,6 +1667,7 @@ async function saveStudentChanges(studentId){
  await loadData();
  showStudentProfile(studentId);
 }
+
   async function toggleStudentStatus(studentId){
   const student=students.find(s=>s.id===studentId);
   if(!student)return;
