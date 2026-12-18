@@ -3202,6 +3202,106 @@ db.auth.onAuthStateChange((event,session)=>{
 db.auth.getSession().then(({data})=>{
  if(data.session)startApp();
 });
+  /* RESUMEN GENERAL DE INFORMES ZEUS GYM */
+
+function renderInformesDashboard(){
+  const paymentsBox=document.getElementById("paymentsList");
+  if(!paymentsBox)return;
+
+  const card=paymentsBox.parentElement;
+  let panel=document.getElementById("reportsDashboard");
+
+  if(!panel){
+    panel=document.createElement("div");
+    panel.id="reportsDashboard";
+    card.insertBefore(panel,card.firstChild);
+  }
+
+  const period=periodNow();
+  const active=students.filter(s=>s.active!==false);
+
+  let upToDate=0;
+  let withDebt=0;
+  const frequencies=[0,0,0,0,0,0];
+
+  active.forEach(s=>{
+    const days=getStudentDays(s,period);
+    if(days>=1 && days<=5)frequencies[days]++;
+
+    const fee=getStudentFee(s,period);
+    const paid=paidFor(s.id,period);
+
+    if(paid>=fee)upToDate++;
+    else withDebt++;
+  });
+
+  const monthPayments=payments.filter(p=>
+    p.status==="active" &&
+    String(p.paid_at||"").slice(0,7)===period
+  );
+
+  const total=monthPayments.reduce((sum,p)=>sum+Number(p.amount||0),0);
+  const cash=monthPayments
+    .filter(p=>String(p.payment_method||"").toLowerCase().includes("efectivo"))
+    .reduce((sum,p)=>sum+Number(p.amount||0),0);
+  const transfer=monthPayments
+    .filter(p=>String(p.payment_method||"").toLowerCase().includes("transfer"))
+    .reduce((sum,p)=>sum+Number(p.amount||0),0);
+  const other=total-cash-transfer;
+
+  const box=(label,value,color="#ffffff")=>`
+    <div style="background:#252525;border:1px solid #444;border-radius:12px;padding:15px">
+      <small style="color:#bbb">${label}</small>
+      <div style="font-size:25px;font-weight:800;color:${color};margin-top:5px">${value}</div>
+    </div>`;
+
+  let html=`
+    <div style="background:#191919;border:1px solid #444;border-radius:14px;padding:16px;margin-bottom:22px;color:white">
+      <h3 style="color:#f5c400;margin-top:0">RESUMEN DEL GIMNASIO</h3>
+      <p style="color:#aaa;font-size:13px">Período ${period} · Datos actualizados automáticamente</p>
+
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+        ${box("ALUMNOS ACTIVOS",active.length,"#f5c400")}
+        ${box("AL DÍA",upToDate,"#f5c400")}
+        ${box("CON DEUDA",withDebt)}
+        ${box("RECAUDACIÓN DEL MES",money(total),"#f5c400")}
+      </div>
+
+      <h4 style="margin:22px 0 12px;color:#f5c400">ALUMNOS POR FRECUENCIA</h4>`;
+
+  for(let d=1;d<=5;d++){
+    const percent=active.length?frequencies[d]/active.length*100:0;
+    html+=`
+      <div style="margin:10px 0">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px">
+          <span>${d} ${d===1?"día":"días"} por semana</span>
+          <b>${frequencies[d]} alumnos</b>
+        </div>
+        <div style="height:8px;background:#444;border-radius:10px;overflow:hidden">
+          <div style="height:8px;width:${percent}%;background:#f5c400;border-radius:10px"></div>
+        </div>
+      </div>`;
+  }
+
+  html+=`
+      <h4 style="margin:22px 0 12px;color:#f5c400">RECAUDACIÓN POR MEDIO DE PAGO</h4>
+      <div style="display:grid;gap:9px">
+        <div style="display:flex;justify-content:space-between"><span>Efectivo</span><b>${money(cash)}</b></div>
+        <div style="display:flex;justify-content:space-between"><span>Transferencias</span><b>${money(transfer)}</b></div>
+        <div style="display:flex;justify-content:space-between"><span>Otros medios</span><b>${money(other)}</b></div>
+      </div>
+      <p style="font-size:11px;color:#999;margin-bottom:0">Solo se cuentan pagos vigentes. Los pagos anulados no se incluyen.</p>
+    </div>
+  `;
+
+  panel.innerHTML=html;
+}
+
+const zeusOriginalRenderPayments=renderPayments;
+renderPayments=function(){
+  zeusOriginalRenderPayments();
+  renderInformesDashboard();
+};
 </script>
 </body>
 </html>
