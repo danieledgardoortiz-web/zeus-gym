@@ -1240,22 +1240,41 @@ label{color:#e8e8e8}
 
 
 <div class="card">
+<div class="card rates-card">
 <h3>Administrar cuotas</h3>
-<p class="small">Los nuevos importes se aplicarán desde el mes elegido.</p>
-<label>Desde qué mes rigen los nuevos valores</label>
+<p class="small">Configurá los valores mensuales y desde cuándo se aplican.</p>
+
+<div class="rates-period">
+<label>VIGENCIA DE LAS NUEVAS CUOTAS</label>
 <input id="ratePeriod" type="month" onchange="fillRateInputs()">
-<label>1 día por semana ($)</label>
-<input id="rate1" type="number" min="1">
-<label>2 días por semana ($)</label>
-<input id="rate2" type="number" min="1">
-<label>3 días por semana ($)</label>
-<input id="rate3" type="number" min="1">
-<label>4 días por semana ($)</label>
-<input id="rate4" type="number" min="1">
-<label>5 días por semana ($)</label>
-<input id="rate5" type="number" min="1">
-<button onclick="saveRates()">Guardar nuevas cuotas</button>
+</div>
+
+<h4 class="rates-heading">VALORES MENSUALES</h4>
+
+<div class="rate-row">
+<label>1 día por semana</label>
+<div class="rate-input"><span>$</span><input id="rate1" type="number" min="1"></div>
+</div>
+<div class="rate-row">
+<label>2 días por semana</label>
+<div class="rate-input"><span>$</span><input id="rate2" type="number" min="1"></div>
+</div>
+<div class="rate-row">
+<label>3 días por semana</label>
+<div class="rate-input"><span>$</span><input id="rate3" type="number" min="1"></div>
+</div>
+<div class="rate-row">
+<label>4 días por semana</label>
+<div class="rate-input"><span>$</span><input id="rate4" type="number" min="1"></div>
+</div>
+<div class="rate-row">
+<label>5 días por semana</label>
+<div class="rate-input"><span>$</span><input id="rate5" type="number" min="1"></div>
+</div>
+
+<button onclick="saveRates()">GUARDAR NUEVAS CUOTAS</button>
 <p id="rateMsg" class="small"></p>
+<p class="rates-note">Los cambios se aplicarán desde el mes seleccionado. No modifican cuotas anteriores.</p>
 </div>
 
 <div class="card">
