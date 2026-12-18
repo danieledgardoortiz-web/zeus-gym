@@ -1933,7 +1933,7 @@ if(title==="CONTROL DE ACCESO")tab="inicio";
  if(newStudentCard){
   const shortcut=document.createElement("div");
   shortcut.className="new-student-shortcut";
-  shortcut.innerHTML='<button type="button" onclick="document.querySelector(\'#tab-alumnos .card h3\').scrollIntoView();showTab(\'alumnos\')">＋ CARGAR NUEVO ALUMNO</button>';
+  shortcut.innerHTML='<button type="button" onclick="showTab(\'alumnos\');document.querySelector(\'#tab-alumnos .card\').scrollIntoView()">＋ CARGAR NUEVO ALUMNO</button>';
   document.getElementById("tab-inicio").appendChild(shortcut);
  }
 }
