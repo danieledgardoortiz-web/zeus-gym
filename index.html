@@ -2581,30 +2581,7 @@ async function saveQuickPay(studentId){
  }
 
  if(!Number.isInteger(amount)||amount<=0){
-  alert("Ingresá un importe válido.");
-  return;
- }
 
- const {data:{user}}=await db.auth.getUser();
-
- const {error}=await db.from("payments").insert({
-  student_id:studentId,
-  period_month:period+"-01",
-  amount,
-  payment_method:method,
-  created_by:user.id,
-  created_by_name:user.email
- });
-
- if(error){
-  alert("Error registrando el pago: "+error.message);
-  return;
- }
-
- alert("Pago registrado correctamente para "+period+".");
- await loadData();
- showAccessStudent(studentId);
-}
 async function quickPay(studentId){
  const period=periodNow();
  const student=students.find(s=>s.id===studentId);
