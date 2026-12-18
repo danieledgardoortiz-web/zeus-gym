@@ -3302,6 +3302,63 @@ renderPayments=function(){
   zeusOriginalRenderPayments();
   renderInformesDashboard();
 };
+  /* EVOLUCIÓN MENSUAL ZEUS GYM */
+
+function renderInformesEvolution(){
+  const panel=document.getElementById("reportsDashboard");
+  if(!panel)return;
+
+  let evolution=document.getElementById("reportsEvolution");
+  if(!evolution){
+    evolution=document.createElement("div");
+    evolution.id="reportsEvolution";
+    panel.after(evolution);
+  }
+
+  const [year,month]=periodNow().split("-").map(Number);
+  const months=[];
+
+  for(let i=5;i>=0;i--){
+    const date=new Date(year,month-1-i,1);
+    const key=date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0");
+    const label=date.toLocaleDateString("es-AR",{month:"short"}).replace(".","");
+    const rows=payments.filter(p=>
+      p.status==="active" &&
+      String(p.paid_at||"").slice(0,7)===key
+    );
+
+    months.push({
+      label:label.charAt(0).toUpperCase()+label.slice(1),
+      total:rows.reduce((sum,p)=>sum+Number(p.amount||0),0),
+      students:new Set(rows.map(p=>p.student_id)).size
+    });
+  }
+
+  const max=Math.max(1,...months.map(m=>m.total));
+
+  evolution.innerHTML=`
+    <div style="background:#191919;border:1px solid #444;border-radius:14px;padding:16px;margin:0 0 22px;color:white">
+      <h3 style="color:#f5c400">EVOLUCIÓN MENSUAL</h3>
+      <p style="color:#aaa;font-size:13px">Últimos 6 meses · Pagos vigentes</p>
+      <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;align-items:end;height:190px;margin-top:18px">
+        ${months.map(m=>`
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;min-width:0">
+            <small style="font-size:10px;text-align:center">${money(m.total)}</small>
+            <div style="width:100%;max-width:38px;height:${Math.max(4,m.total/max*112)}px;background:#f5c400;border-radius:6px 6px 0 0"></div>
+            <b style="font-size:11px">${m.label}</b>
+            <small style="font-size:10px;color:#aaa">${m.students} alum.</small>
+          </div>
+        `).join("")}
+      </div>
+      <p style="font-size:11px;color:#999">Alumnos distintos que realizaron al menos un pago en cada mes. No representa el total de alumnos activos.</p>
+    </div>`;
+}
+
+const zeusOriginalDashboard=renderInformesDashboard;
+renderInformesDashboard=function(){
+  zeusOriginalDashboard();
+  renderInformesEvolution();
+};
 </script>
 </body>
 </html>
