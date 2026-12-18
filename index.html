@@ -1927,6 +1927,15 @@ if(title==="CONTROL DE ACCESO")tab="inicio";
  });
 
  showTab("inicio");
+   const newStudentCard=[...document.querySelectorAll("#tab-alumnos .card")]
+  .find(card=>card.querySelector("h3")?.textContent.trim().toUpperCase()==="NUEVO ALUMNO");
+
+ if(newStudentCard){
+  const shortcut=document.createElement("div");
+  shortcut.className="new-student-shortcut";
+  shortcut.innerHTML='<button type="button" onclick="document.querySelector(\'#tab-alumnos .card h3\').scrollIntoView();showTab(\'alumnos\')">＋ CARGAR NUEVO ALUMNO</button>';
+  document.getElementById("tab-inicio").appendChild(shortcut);
+ }
 }
 db.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_OUT"){
