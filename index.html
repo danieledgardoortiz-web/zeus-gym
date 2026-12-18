@@ -1162,8 +1162,11 @@ renderMonthlyCash();
 fillStudentSelect();
 }
 
+
 async function addStudent(){
  const full_name=document.getElementById("name").value.trim();
+ const dniInput=document.getElementById("dni").value.trim();
+ const dni=dniInput.replace(/\D/g,"") || null;
  const phone=document.getElementById("phone").value.trim();
  const days_per_week=Number(document.getElementById("days").value);
  const start_date=document.getElementById("startDate").value;
@@ -1172,6 +1175,29 @@ async function addStudent(){
  if(!full_name){
   alert("Ingresá el nombre del alumno.");
   return;
+ }
+
+ if(dni && !/^\d{7,8}$/.test(dni)){
+  alert("El DNI debe tener 7 u 8 números.");
+  return;
+ }
+
+ if(dni){
+  const {data:existing,error:searchError}=await db
+   .from("students")
+   .select("id,full_name")
+   .eq("dni",dni)
+   .maybeSingle();
+
+  if(searchError){
+   alert("Error verificando el DNI: "+searchError.message);
+   return;
+  }
+
+  if(existing){
+   alert("Ese DNI ya pertenece a: "+existing.full_name);
+   return;
+  }
  }
 
  if(!start_date){
@@ -1203,7 +1229,7 @@ async function addStudent(){
  }
 
  const {data:student,error}=await db.from("students").insert({
-  full_name,phone,days_per_week,start_date
+  full_name,dni,phone,days_per_week,start_date
  }).select().single();
 
  if(error){
@@ -1231,6 +1257,7 @@ async function addStudent(){
  }
 
  document.getElementById("name").value="";
+ document.getElementById("dni").value="";
  document.getElementById("phone").value="";
  document.getElementById("startDate").value="";
  document.getElementById("initialAmount").value="";
@@ -1244,6 +1271,7 @@ async function addStudent(){
 
  await loadData();
 }
+
 
 function getRate(days,period){
  const date=period+"-01";
