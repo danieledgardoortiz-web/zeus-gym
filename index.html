@@ -2581,7 +2581,165 @@ async function saveQuickPay(studentId){
  }
 
  if(!Number.isInteger(amount)||amount<=0){
+function showAccessStudent(studentId){
+ const box=document.getElementById("accessResult");
+ const s=students.find(x=>x.id===studentId);
 
+ if(!s){
+  box.innerHTML='<p class="status bad">ALUMNO NO ENCONTRADO</p>';
+  return;
+ }
+
+ const period=periodNow();
+ const fee=getStudentFee(s,period);
+ const paid=paidFor(s.id,period);
+ const debt=Math.max(0,fee-paid);
+ const excess=Math.max(0,paid-fee);
+ const day=new Date().getDate();
+
+ let statusText="AL DÍA";
+ let statusClass="good";
+
+ if(!s.active){
+  statusText="ALUMNO INACTIVO";
+  statusClass="inactive";
+ }else if(debt>0&&day<=10){
+  statusText="PENDIENTE DE PAGO";
+  statusClass="bad";
+ }else if(debt>0){
+  statusText="CUOTA VENCIDA";
+  statusClass="bad";
+ }
+
+ box.innerHTML=`
+  <div class="item">
+   <h3>${safe(s.full_name)}</h3>
+   <div class="access-code">Código: ${safe(s.code)}</div>
+   <p class="status ${statusClass}">${statusText}</p>
+
+   <div class="access-data">
+    <div class="access-row">
+     <span>Cuota del mes</span>
+     <strong>${money(fee)}</strong>
+    </div>
+    <div class="access-row">
+     <span>Pagado</span>
+     <strong>${money(paid)}</strong>
+    </div>
+    <div class="access-row access-balance">
+     <span>Saldo pendiente</span>
+     <strong>${money(debt)}</strong>
+    </div>
+    ${excess>0?`
+     <div class="access-row">
+      <span>Excedente</span>
+      <strong>${money(excess)}</strong>
+     </div>
+    `:''}
+   </div>
+
+   ${s.active?`
+    <button onclick="showQuickPayForm('${s.id}')">Registrar pago</button>
+    <div id="quickPayForm"></div>
+   `:''}
+  </div>`;
+}
+
+function showQuickPayForm(studentId){
+ const period=periodNow();
+
+ document.getElementById("quickPayForm").innerHTML=`
+  <hr>
+  <h3>REGISTRAR PAGO</h3>
+
+  <label>Mes que abona</label>
+  <input id="quickPeriod" type="month"
+   min="${period}" value="${period}"
+   onchange="updateQuickPayPreview('${studentId}')">
+
+  <div id="quickPayPreview"></div>
+
+  <label>Importe recibido ($)</label>
+  <input id="quickAmount" type="number" min="1" placeholder="Importe">
+
+  <label>Medio de pago</label>
+  <select id="quickMethod">
+   <option value="Efectivo">Efectivo</option>
+   <option value="Transferencia">Transferencia</option>
+   <option value="Otro">Otro</option>
+  </select>
+
+  <button onclick="saveQuickPay('${studentId}')">Confirmar pago</button>
+ `;
+
+ updateQuickPayPreview(studentId);
+}
+
+function updateQuickPayPreview(studentId){
+ const student=students.find(s=>s.id===studentId);
+ const period=document.getElementById("quickPeriod").value;
+
+ if(!student||!period)return;
+
+ const fee=getStudentFee(student,period);
+ const paid=paidFor(studentId,period);
+ const debt=Math.max(0,fee-paid);
+
+ document.getElementById("quickPayPreview").innerHTML=`
+  <div class="access-data">
+   <div class="access-row">
+    <span>Cuota del mes</span>
+    <strong>${money(fee)}</strong>
+   </div>
+   <div class="access-row">
+    <span>Ya pagó</span>
+    <strong>${money(paid)}</strong>
+   </div>
+   <div class="access-row access-balance">
+    <span>Saldo pendiente</span>
+    <strong>${money(debt)}</strong>
+   </div>
+  </div>
+ `;
+
+ document.getElementById("quickAmount").value=debt>0?debt:"";
+}
+
+async function saveQuickPay(studentId){
+ const amount=Number(document.getElementById("quickAmount").value);
+ const method=document.getElementById("quickMethod").value;
+ const period=document.getElementById("quickPeriod").value;
+
+ if(!period||period<periodNow()){
+  alert("Elegí el mes actual o uno futuro.");
+  return;
+ }
+
+ if(!Number.isInteger(amount)||amount<=0){
+  alert("Ingresá un importe válido.");
+  return;
+ }
+
+ const {data:{user}}=await db.auth.getUser();
+
+ const {error}=await db.from("payments").insert({
+  student_id:studentId,
+  period_month:period+"-01",
+  amount,
+  payment_method:method,
+  created_by:user.id,
+  created_by_name:user.email
+ });
+
+ if(error){
+  alert("Error registrando el pago: "+error.message);
+  return;
+ }
+
+ alert("Pago registrado correctamente para "+period+".");
+ await loadData();
+ showAccessStudent(studentId);
+ }
 async function quickPay(studentId){
  const period=periodNow();
  const student=students.find(s=>s.id===studentId);
