@@ -722,7 +722,12 @@ label{color:#e8e8e8}
   <label>Importe recibido ($)</label>
   <input id="initialAmount" type="number" min="1" placeholder="Importe del pago">
   <label>Medio de pago</label>
-  <input id="initialMethod" placeholder="Efectivo, transferencia...">
+<select id="initialMethod">
+  <option value="">Seleccionar medio de pago</option>
+  <option value="Efectivo">Efectivo</option>
+  <option value="Transferencia">Transferencia</option>
+  <option value="Otro">Otro</option>
+</select>
 </div>
 
 
