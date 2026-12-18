@@ -1528,22 +1528,23 @@ function downloadStudentReport(){
 
  document.getElementById("collectionPanel").innerHTML=html;
  }
+
 function renderStudents(){
  if(typeof filterDebt==="undefined")window.filterDebt=false;
+ if(!window.studentListLimit)window.studentListLimit=10;
+
  const q=document.getElementById("search").value.toLowerCase().trim();
  const box=document.getElementById("studentsList");
  const period=periodNow();
 
- const activeStudents=students.filter(s=>s.active);
  let upToDate=0;
  let withDebt=0;
  let totalDebt=0;
 
- activeStudents.forEach(s=>{
+ students.filter(s=>s.active).forEach(s=>{
   const fee=getStudentFee(s,period);
   const paid=paidFor(s.id,period);
   const debt=Math.max(0,fee-paid);
-   const excess=Math.max(0,paid-fee);
 
   if(debt===0)upToDate++;
   else{
@@ -1552,48 +1553,80 @@ function renderStudents(){
   }
  });
 
- let html='<div class="item"><h3>CONTROL DE DEUDAS</h3>';
- html+='<div class="row">';
- html+='<div class="item"><b>alumnos al día</b><h3>'+upToDate+'</h3></div>';
- html+='<div class="item"><b> alumnos Con deuda</b><h3>'+withDebt+'</h3></div>';
- html+='</div>';
- html+='<div class="item"><b>Total pendiente de cobro</b><h2>'+money(totalDebt)+'</h2></div>';
- html+='<span class="small">Período: '+period+'</span></div>';
- html+='<button onclick="printStudentReport()">Imprimir listado</button>';
- html+='<button class="secondary" onclick="downloadStudentReport()">Descargar listado Excel</button>';
- html+='<button onclick="window.filterDebt=true;renderStudents()">Ver solo alumnos con deuda</button>';
- html+='<button class="secondary" onclick="window.filterDebt=false;renderStudents()">Ver todos los alumnos</button>';
-
- students.filter(s=>
+ const filtered=students.filter(s=>
   (!window.filterDebt || Math.max(0,getStudentFee(s,period)-paidFor(s.id,period))>0) &&
   (
    s.full_name.toLowerCase().includes(q)||
    String(s.code||"").toLowerCase().includes(q)
   )
- ).forEach(s=>{
+ );
+
+ const visible=filtered.slice(0,window.studentListLimit);
+
+ let html=`
+ <div class="student-summary">
+  <h3>CONTROL DE DEUDAS</h3>
+  <div class="student-summary-grid">
+   <div><b>AL DÍA</b><strong>${upToDate}</strong></div>
+   <div><b>CON DEUDA</b><strong>${withDebt}</strong></div>
+  </div>
+  <p>Total pendiente de cobro: <b>${money(totalDebt)}</b></p>
+  <span class="small">Período: ${period}</span>
+ </div>
+
+ <div class="student-list-actions">
+  <button onclick="printStudentReport()">Imprimir listado</button>
+  <button class="secondary" onclick="downloadStudentReport()">Descargar Excel</button>
+  <button onclick="window.filterDebt=true;window.studentListLimit=10;renderStudents()">Solo con deuda</button>
+  <button class="secondary" onclick="window.filterDebt=false;window.studentListLimit=10;renderStudents()">Ver todos</button>
+ </div>
+
+ <p class="student-count">Mostrando ${visible.length} de ${filtered.length} alumnos</p>
+ `;
+
+ visible.forEach(s=>{
   const fee=getStudentFee(s,period);
   const paid=paidFor(s.id,period);
   const debt=Math.max(0,fee-paid);
-   const excess=Math.max(0,paid-fee);
+  const excess=Math.max(0,paid-fee);
 
   const lastPayment=payments
    .filter(p=>p.student_id===s.id && p.status==="active")
    .sort((a,b)=>b.paid_at.localeCompare(a.paid_at))[0];
 
-  html+=`<div class="item">
-   <b>${safe(s.full_name)}</b> ${s.active?"":"(Inactivo)"}<br>
-   <button onclick="showStudentProfile('${s.id}')">VER FICHA</button><br>
-   <span class="small">Código: ${safe(s.code)}</span><br>
-   <span class="small">${getStudentDays(s,period)} días por semana</span><br>
-   <span class="small">Fecha de ingreso: ${s.start_date||"Sin registrar"}</span><br>
-   Cuota: ${money(fee)} · Pagado: ${money(paid)}<br>
-   <span class="amount">Saldo pendiente: ${money(debt)}</span><br>
-   <span style="font-weight:bold;color:${debt>0?'#dc2626':'#16a34a'}">
-   ${debt>0?'CON DEUDA':excess>0?'EXCEDENTE: '+money(excess):'AL DÍA'}
-   </span><br>
-   <span class="small">Último pago: ${lastPayment?safe(lastPayment.paid_at):"Sin pagos registrados"}</span>
+  html+=`
+  <div class="student-list-card">
+   <div class="student-list-heading">
+    <strong>${safe(s.full_name)}</strong>
+    <span class="student-status ${!s.active?'inactive':debt>0?'debt':'paid'}">
+     ${!s.active?'INACTIVO':debt>0?'CON DEUDA':'AL DÍA'}
+    </span>
+   </div>
+   <div class="student-list-details">
+    <span>Código: ${safe(s.code)}</span>
+    <span>${getStudentDays(s,period)} días por semana</span>
+    <span>Ingreso: ${safe(s.start_date||"Sin registrar")}</span>
+   </div>
+   <div class="student-list-money">
+    <div><span>Cuota</span><b>${money(fee)}</b></div>
+    <div><span>Pagado</span><b>${money(paid)}</b></div>
+    <div><span>Saldo pendiente</span><b class="student-debt">${money(debt)}</b></div>
+   </div>
+   ${excess>0?`<p>Excedente: ${money(excess)}</p>`:''}
+   <div class="student-list-footer">
+    <span class="small">Último pago: ${lastPayment?safe(lastPayment.paid_at):"Sin pagos"}</span>
+    <button onclick="showStudentProfile('${s.id}')">VER FICHA →</button>
+   </div>
   </div>`;
  });
+
+ if(visible.length<filtered.length){
+  html+=`<button class="student-more" onclick="window.studentListLimit+=10;renderStudents()">VER 10 ALUMNOS MÁS</button>`;
+ }
+
+ if(filtered.length===0){
+  html+='<p class="small">No se encontraron alumnos.</p>';
+ }
 
  box.innerHTML=html;
 }
