@@ -1415,6 +1415,21 @@ label{color:#e8e8e8}
 #tab-informes #paymentsList .item:has(span.small) {
   filter: grayscale(.6);
 }
+  /* CORRECCIÓN: DIFERENCIAR PAGOS VIGENTES Y ANULADOS */
+
+#tab-informes #paymentsList .item:has(button.danger) {
+  background: linear-gradient(135deg,#292929,#1d1d1d);
+  border-left: 5px solid #f5c400;
+  opacity: 1;
+  filter: none;
+}
+
+#tab-informes #paymentsList .item:has(span.small:nth-of-type(2)) {
+  background: #202020;
+  border-left: 5px solid #777;
+  opacity: .65;
+  filter: grayscale(.6);
+}
 </style>
 </head>
 <body>
