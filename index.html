@@ -2424,35 +2424,43 @@ function renderDailyCash(){
  const transfer=dayPayments.filter(p=>String(p.payment_method||"").toLowerCase().includes("transfer")).reduce((sum,p)=>sum+Number(p.amount||0),0);
  const other=total-cash-transfer;
 
- let html='<div class="item"><b>Total recaudado:</b><h2>'+money(total)+'</h2></div>';
- html+='<div class="row"><div class="item"><b>Efectivo</b><h3>'+money(cash)+'</h3></div><div class="item"><b>Transferencias</b><h3>'+money(transfer)+'</h3></div><div class="item"><b>Otros medios</b><h3>'+money(other)+'</h3></div></div>';
- html+='<h4>Movimientos del día ('+dayPayments.length+')</h4>';
+ let html='<div class="cash-total"><small>TOTAL RECAUDADO</small><strong>'+money(total)+'</strong></div>';
+ html+='<div class="cash-methods">';
+ html+='<div class="cash-method"><small>EFECTIVO</small><strong>'+money(cash)+'</strong></div>';
+ html+='<div class="cash-method"><small>TRANSFERENCIAS</small><strong>'+money(transfer)+'</strong></div>';
+ html+='<div class="cash-method"><small>OTROS MEDIOS</small><strong>'+money(other)+'</strong></div>';
+ html+='</div>';
+
+ html+='<div class="cash-section"><h4>MOVIMIENTOS DEL DÍA ('+dayPayments.length+')</h4>';
 
  if(!dayPayments.length){
-  html+='<p class="small">No hay pagos registrados para esta fecha.</p>';
+  html+='<p class="cash-empty">No hay pagos registrados para esta fecha.</p>';
  }
 
  dayPayments.forEach(p=>{
   const s=students.find(x=>x.id===p.student_id);
-  html+='<div class="item"><b>'+safe(s?.full_name||"Alumno")+'</b><br>'+money(p.amount)+' · '+safe(p.payment_method||"Sin medio indicado")+'</div>';
+  html+='<div class="cash-movement"><b>'+safe(s?.full_name||"Alumno")+'</b><strong>'+money(p.amount)+'</strong><small>'+safe(p.payment_method||"Sin medio indicado")+'</small></div>';
  });
+
+ html+='</div>';
 
  const closing=cashClosings.find(x=>x.closing_date===day);
 
  if(closing){
-  html+='<div class="item"><h3>CAJA CERRADA</h3><b>Cerró:</b> '+safe(closing.closed_by_name||"Usuario")+'<br><b>Total:</b> '+money(closing.total_amount)+'</div>';
-  html+='<button onclick="printCashClosing(\''+day+'\')">Imprimir comprobante</button>';
+  html+='<div class="cash-closed"><h4>CAJA CERRADA</h4><p>Cerró: '+safe(closing.closed_by_name||"Usuario")+'</p><strong>Total: '+money(closing.total_amount)+'</strong></div>';
+  html+='<button class="cash-action" onclick="printCashClosing(\''+day+'\')">IMPRIMIR COMPROBANTE</button>';
  }else{
-  html+='<button onclick="closeDailyCash()">Cerrar caja de este día</button>';
+  html+='<button class="cash-action" onclick="closeDailyCash()">CERRAR CAJA DEL DÍA</button>';
  }
 
- html+='<h4>Cierres anteriores</h4>';
+ html+='<div class="cash-section"><h4>CIERRES ANTERIORES</h4>';
  if(!cashClosings.length){
-  html+='<p class="small">Todavía no hay cierres registrados.</p>';
+  html+='<p class="cash-empty">Todavía no hay cierres registrados.</p>';
  }
  cashClosings.forEach(x=>{
-  html+='<div class="item"><b>'+safe(x.closing_date)+'</b><br>Total: '+money(x.total_amount)+'<br>Efectivo: '+money(x.cash_amount)+'<br>Transferencias: '+money(x.transfer_amount)+'<br>Otros: '+money(x.other_amount)+'<br>Cerró: '+safe(x.closed_by_name||"Usuario")+'</div>';
+  html+='<div class="cash-history"><b>'+safe(x.closing_date)+'</b><br>Total: '+money(x.total_amount)+'<br>Efectivo: '+money(x.cash_amount)+'<br>Transferencias: '+money(x.transfer_amount)+'<br>Otros: '+money(x.other_amount)+'<br>Cerró: '+safe(x.closed_by_name||"Usuario")+'</div>';
  });
+ html+='</div>';
 
  box.innerHTML=html;
 }
