@@ -1338,6 +1338,68 @@ label{color:#e8e8e8}
     padding: 12px;
   }
 }
+  /* INFORMES - TERMINACIÓN VISUAL ZEUS */
+
+#tab-informes #paymentsList .item {
+  background: linear-gradient(135deg,#292929,#1d1d1d);
+  border: 1px solid #454545;
+  border-left: 5px solid #f5c400;
+  border-radius: 13px;
+  padding: 17px;
+  margin: 13px 0;
+  line-height: 2;
+  box-shadow: 0 4px 12px #0004;
+}
+
+#tab-informes #paymentsList .item b {
+  color: #f5c400;
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+
+#tab-informes #paymentsList .item:has(button.danger) {
+  border-left-color: #f5c400;
+}
+
+#tab-informes #paymentsList .item:has(span.small:nth-of-type(2)) {
+  border-left-color: #777;
+  opacity: .75;
+}
+
+#tab-informes #paymentsList .item .small {
+  display: inline-block;
+  color: #bbb;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#tab-informes #paymentsList .item button.danger {
+  display: block;
+  min-width: 110px;
+  padding: 10px 18px;
+  margin-top: 12px;
+  background: #333;
+  color: #f5c400;
+  border: 1px solid #f5c400;
+  border-radius: 8px;
+}
+
+#tab-informes .card:has(#paymentsList) > button {
+  width: calc(33.333% - 10px);
+  min-height: 52px;
+  vertical-align: top;
+}
+
+@media(max-width:600px) {
+  #tab-informes .card:has(#paymentsList) > button {
+    width: 100%;
+    margin: 6px 0;
+  }
+
+  #tab-informes #paymentsList .item {
+    padding: 14px;
+  }
+}
 </style>
 </head>
 <body>
