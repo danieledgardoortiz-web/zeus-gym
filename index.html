@@ -1140,12 +1140,30 @@ function showAccessStudent(studentId){
  box.innerHTML=`
   <div class="item">
    <h3>${safe(s.full_name)}</h3>
-   <b>Código: ${safe(s.code)}</b><br>
+   <div class="access-code">Código: ${safe(s.code)}</div>
    <p class="status ${statusClass}">${statusText}</p>
-   Cuota del mes: ${money(fee)}<br>
-   Pagado: ${money(paid)}<br>
-   Saldo pendiente: <b>${money(debt)}</b><br>
-   ${excess>0?'<b>Excedente: '+money(excess)+'</b><br>':''}
+
+   <div class="access-data">
+    <div class="access-row">
+     <span>Cuota del mes</span>
+     <strong>${money(fee)}</strong>
+    </div>
+    <div class="access-row">
+     <span>Pagado</span>
+     <strong>${money(paid)}</strong>
+    </div>
+    <div class="access-row access-balance">
+     <span>Saldo pendiente</span>
+     <strong>${money(debt)}</strong>
+    </div>
+    ${excess>0?`
+     <div class="access-row">
+      <span>Excedente</span>
+      <strong>${money(excess)}</strong>
+     </div>
+    `:''}
+   </div>
+
    ${s.active&&debt>0?`
     <button onclick="showQuickPayForm('${s.id}')">Registrar pago aquí</button>
     <div id="quickPayForm"></div>
