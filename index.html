@@ -1502,6 +1502,9 @@ function showStudentProfile(studentId){
   }
 
   html+='<hr>';
+html+='<div class="profile-secondary-actions">';
+html+='<button class="secondary" onclick="toggleStudentStatus(\''+s.id+'\')">'+(s.active===false?'REACTIVAR ALUMNO':'DESACTIVAR ALUMNO')+'</button>';
+html+='</div>';
   html+='<button onclick="editStudentForm(\''+s.id+'\')">EDITAR DATOS DEL ALUMNO</button>';
   html+='<button onclick="document.getElementById(\'studentProfile\').innerHTML=\'\'">CERRAR FICHA</button>';
   html+='</div>';
