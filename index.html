@@ -2175,23 +2175,27 @@ function downloadStudentReport(){
   }
  });
 
- let html='<p><b>Período:</b> '+period+'</p>';
- html+='<p><b>Alumnos al día:</b> '+upToDate+'</p>';
- html+='<p><b>Sin pagos:</b> '+unpaid.length+'</p>';
- html+='<p style="padding:10px;border-radius:8px;background:'+(unpaid.length>0?'#fee2e2':'#dcfce7')+';color:'+(unpaid.length>0?'#991b1b':'#166534')+';font-weight:bold;">'+(unpaid.length>0?'ATENCIÓN: Hay '+unpaid.length+' alumnos sin pagar.':'BIEN: No hay alumnos sin pagos.')+'</p>';
- html+='<h3>Total pendiente: '+money(totalDebt)+'</h3>';
+ let html='<div class="collections-period">PERÍODO: '+safe(period)+'</div>';
+ html+='<div class="collections-summary">';
+ html+='<div class="collections-stat"><small>ALUMNOS AL DÍA</small><strong>'+upToDate+'</strong></div>';
+ html+='<div class="collections-stat"><small>SIN PAGOS</small><strong>'+unpaid.length+'</strong></div>';
+ html+='</div>';
+ html+='<div class="collections-total"><small>TOTAL PENDIENTE</small><strong>'+money(totalDebt)+'</strong></div>';
+ html+='<div class="collections-alert '+(unpaid.length>0?'has-unpaid':'all-clear')+'">'+(unpaid.length>0?'ATENCIÓN: Hay '+unpaid.length+' alumnos sin pagar.':'BIEN: No hay alumnos sin pagos.')+'</div>';
 
- html+='<hr><b>Alumnos sin pagos</b>';
- if(unpaid.length===0)html+='<p>No hay alumnos sin pagos.</p>';
+ html+='<div class="collections-list-section"><h4>ALUMNOS SIN PAGOS</h4>';
+ if(unpaid.length===0)html+='<p class="collections-empty">No hay alumnos sin pagos.</p>';
  unpaid.forEach(x=>{
-  html+='<p>'+safe(x.s.full_name)+' — Debe '+money(x.debt)+'</p>';
+  html+='<div class="collections-person"><b>'+safe(x.s.full_name)+'</b><strong>Debe '+money(x.debt)+'</strong></div>';
  });
+ html+='</div>';
 
- html+='<hr><b>Pagos parciales</b>';
- if(partial.length===0)html+='<p>No hay pagos parciales.</p>';
+ html+='<div class="collections-list-section"><h4>PAGOS PARCIALES</h4>';
+ if(partial.length===0)html+='<p class="collections-empty">No hay pagos parciales.</p>';
  partial.forEach(x=>{
-  html+='<p>'+safe(x.s.full_name)+' — Pagó '+money(x.paid)+' — Restan '+money(x.debt)+'</p>';
+  html+='<div class="collections-person"><b>'+safe(x.s.full_name)+'</b><span>Pagó '+money(x.paid)+'</span><strong>Restan '+money(x.debt)+'</strong></div>';
  });
+ html+='</div>';
 
  document.getElementById("collectionPanel").innerHTML=html;
  }
