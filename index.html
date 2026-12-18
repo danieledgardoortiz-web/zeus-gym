@@ -1338,65 +1338,102 @@ function fillStudentSelect(){
 
 /* CONTROL DE ACCESO MEJORADO */
 
- function showStudentProfile(studentId){
- const s=students.find(x=>x.id===studentId);
- const box=document.getElementById("studentProfile");
 
- if(!s){
-  box.innerHTML="Alumno no encontrado.";
-  return;
- }
+/* FICHA INDIVIDUAL DEL ALUMNO */
 
- const period=periodNow();
- const fee=getStudentFee(s,period);
- const paid=paidFor(s.id,period);
- const debt=Math.max(0,fee-paid);
-   const excess=Math.max(0,paid-fee);
+function showStudentProfile(studentId){
+  const s=students.find(x=>x.id===studentId);
+  const box=document.getElementById("studentProfile");
 
- const history=payments
-  .filter(p=>p.student_id===s.id)
-  .sort((a,b)=>b.paid_at.localeCompare(a.paid_at));
+  if(!s){
+    box.innerHTML="Alumno no encontrado.";
+    return;
+  }
 
- let html='<div class="card">';
- html+='<h3>FICHA DEL ALUMNO</h3>';
- html+='<h2>'+safe(s.full_name)+'</h2>';
- html+='<p><b>Código:</b> '+safe(s.code||"Sin código")+'</p>';
- html+='<p><b>Teléfono:</b> '+safe(s.phone||"Sin teléfono")+'</p>';
- html+='<p><b>Fecha de ingreso:</b> '+(s.start_date||"Sin registrar")+'</p>';
- html+='<p><b>Días por semana:</b> '+getStudentDays(s,period)+'</p>';
- html+='<hr><b>Situación de cuota - '+period+'</b>';
- html+='<p>Cuota: '+money(fee)+'</p>';
- html+='<p>Pagado: '+money(paid)+'</p>';
-   html+='<p>Excedente: '+money(excess)+'</p>';
- html+='<p><b>Saldo pendiente: '+money(debt)+'</b></p>';
- html+='<hr><b>Historial de pagos</b>';
-   const futureChanges=scheduleChanges
- .filter(x=>x.student_id===s.id && x.effective_from>period+"-01")
- .sort((a,b)=>a.effective_from.localeCompare(b.effective_from));
+  const period=periodNow();
+  const fee=getStudentFee(s,period);
+  const paid=paidFor(s.id,period);
+  const debt=Math.max(0,fee-paid);
+  const excess=Math.max(0,paid-fee);
 
- html+='<hr><b>CAMBIOS PROGRAMADOS</b>';
+  const history=payments
+    .filter(p=>p.student_id===s.id)
+    .sort((a,b)=>(b.paid_at||"").localeCompare(a.paid_at||""));
 
- if(futureChanges.length===0){
-  html+='<p>Sin cambios programados.</p>';
- }else{
-  futureChanges.forEach(x=>{
-   html+='<p>Desde '+x.effective_from.slice(0,7)+': '+x.days_per_week+' días por semana</p>';
-  });
- }
+  const futureChanges=scheduleChanges
+    .filter(x=>x.student_id===s.id && x.effective_from>period+"-01")
+    .sort((a,b)=>a.effective_from.localeCompare(b.effective_from));
 
- if(history.length===0)html+='<p>Sin pagos registrados.</p>';
+  let html='<div class="card student-profile-card">';
+  html+='<h3>FICHA DEL ALUMNO</h3>';
 
- history.forEach(p=>{
-  html+='<p>'+safe(p.period_month)+' — '+money(p.amount)+' — '+safe(p.payment_method||"Sin medio")+' — '+(p.status==="active"?"Activo":"Anulado")+'</p>';
- });
+  html+='<div class="profile-header">';
+  html+='<h2>'+safe(s.full_name)+'</h2>';
+  html+='<span class="profile-status '+(s.active===false?'inactive':'active')+'">'+(s.active===false?'INACTIVO':'ACTIVO')+'</span>';
+  html+='</div>';
 
- html+='<button onclick="editStudentForm(\''+s.id+'\')">Editar datos del alumno</button>';
- html+='<button onclick="document.getElementById(\'studentProfile\').innerHTML=\'\'">Cerrar ficha</button>';
- html+='</div>';
+  html+='<p><b>Código:</b> '+safe(s.code||"Sin código")+'</p>';
 
- box.innerHTML=html;
- box.scrollIntoView({behavior:"smooth",block:"start"});
- }
+  html+='<hr><h4>DATOS PERSONALES</h4>';
+  html+='<p><b>Teléfono:</b> '+safe(s.phone||"Sin teléfono")+'</p>';
+  html+='<p><b>Fecha de ingreso:</b> '+(s.start_date||"Sin registrar")+'</p>';
+  html+='<p><b>Días por semana:</b> '+getStudentDays(s,period)+'</p>';
+
+  html+='<hr><h4>RESUMEN DE CUOTA - '+period+'</h4>';
+  html+='<p><b>Cuota:</b> '+money(fee)+'</p>';
+  html+='<p><b>Pagado:</b> '+money(paid)+'</p>';
+  html+='<p><b>Saldo pendiente:</b> '+money(debt)+'</p>';
+  html+='<p><b>Excedente:</b> '+money(excess)+'</p>';
+
+  html+='<hr><h4>HISTORIAL DE PAGOS</h4>';
+
+  if(history.length===0){
+    html+='<p>Sin pagos registrados.</p>';
+  }else{
+    history.forEach(p=>{
+      html+='<div class="profile-payment">';
+      html+='<b>'+safe(p.period_month||"Sin período")+'</b>';
+      html+='<p>Importe: '+money(p.amount)+'</p>';
+      html+='<p>Medio: '+safe(p.payment_method||"Sin medio")+'</p>';
+      html+='<p>Fecha: '+safe((p.paid_at||"").slice(0,10)||"Sin fecha")+'</p>';
+      html+='<p>Estado: <b>'+(p.status==="active"?"ACTIVO":"ANULADO")+'</b></p>';
+
+      if(p.created_by_name||p.created_by){
+        html+='<p>Registró: '+safe(p.created_by_name||p.created_by)+'</p>';
+      }
+
+      if(p.status!=="active"){
+        if(p.cancelled_by_name||p.cancelled_by){
+          html+='<p>Anuló: '+safe(p.cancelled_by_name||p.cancelled_by)+'</p>';
+        }
+        if(p.cancellation_reason){
+          html+='<p>Motivo: '+safe(p.cancellation_reason)+'</p>';
+        }
+      }
+
+      html+='</div>';
+    });
+  }
+
+  html+='<hr><h4>CAMBIOS PROGRAMADOS</h4>';
+
+  if(futureChanges.length===0){
+    html+='<p>Sin cambios programados.</p>';
+  }else{
+    futureChanges.forEach(x=>{
+      html+='<p>Desde '+safe(x.effective_from.slice(0,7))+': '+x.days_per_week+' días por semana</p>';
+    });
+  }
+
+  html+='<hr>';
+  html+='<button onclick="editStudentForm(\''+s.id+'\')">EDITAR DATOS DEL ALUMNO</button>';
+  html+='<button onclick="document.getElementById(\'studentProfile\').innerHTML=\'\'">CERRAR FICHA</button>';
+  html+='</div>';
+
+  box.innerHTML=html;
+  box.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
   function editStudentForm(studentId){
  const s=students.find(x=>x.id===studentId);
  if(!s)return;
