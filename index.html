@@ -1603,6 +1603,28 @@ async function saveStudentChanges(studentId){
  await loadData();
  showStudentProfile(studentId);
 }
+  async function toggleStudentStatus(studentId){
+  const student=students.find(s=>s.id===studentId);
+  if(!student)return;
+
+  const nextActive=student.active===false;
+  const action=nextActive?"reactivar":"desactivar";
+
+  if(!confirm("¿Seguro que querés "+action+" a "+student.full_name+"? Sus pagos e historial se conservarán."))return;
+
+  const {error}=await db.from("students")
+    .update({active:nextActive})
+    .eq("id",studentId);
+
+  if(error){
+    alert("No se pudo "+action+" al alumno: "+error.message);
+    return;
+  }
+
+  await loadData();
+  showStudentProfile(studentId);
+  alert(nextActive?"Alumno reactivado correctamente.":"Alumno desactivado correctamente.");
+  }
   function checkAccess(){
  const input=document.getElementById("scanCode").value.trim().toLowerCase();
  const box=document.getElementById("accessResult");
