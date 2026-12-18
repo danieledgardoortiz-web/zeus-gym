@@ -1546,7 +1546,8 @@ html+='</div>';
   box.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
-  function editStudentForm(studentId){
+
+function editStudentForm(studentId){
  const s=students.find(x=>x.id===studentId);
  if(!s)return;
 
@@ -1560,6 +1561,8 @@ html+='</div>';
  html+='<h3>EDITAR DATOS DEL ALUMNO</h3>';
  html+='<label>Nombre y apellido</label>';
  html+='<input id="editName" value="'+safe(s.full_name)+'">';
+ html+='<label>DNI (opcional)</label>';
+ html+='<input id="editDni" value="'+safe(s.dni||"")+'" inputmode="numeric" placeholder="Ingresar DNI">';
  html+='<label>Teléfono</label>';
  html+='<input id="editPhone" value="'+safe(s.phone||"")+'">';
  html+='<p><b>Días actuales:</b> '+getStudentDays(s,currentPeriod)+' por semana</p>';
@@ -1576,6 +1579,7 @@ html+='</div>';
  box.innerHTML=html;
  box.scrollIntoView({behavior:"smooth",block:"start"});
 }
+
 
 async function saveStudentChanges(studentId){
  const full_name=document.getElementById("editName").value.trim();
