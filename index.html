@@ -2464,7 +2464,7 @@ function renderDailyCash(){
 
  box.innerHTML=html;
 }
- function renderMonthlyCash(){
+function renderMonthlyCash(){
  const input=document.getElementById("cashMonth");
  const box=document.getElementById("monthlyCash");
  if(!input||!box)return;
@@ -2480,20 +2480,27 @@ function renderDailyCash(){
  const transfer=monthPayments.filter(p=>String(p.payment_method||"").toLowerCase().includes("transfer")).reduce((sum,p)=>sum+Number(p.amount||0),0);
  const other=total-cash-transfer;
 
- let html='<div class="item"><b>Total del mes:</b><h2>'+money(total)+'</h2></div>';
- html+='<div class="row"><div class="item"><b>Efectivo</b><h3>'+money(cash)+'</h3></div><div class="item"><b>Transferencias</b><h3>'+money(transfer)+'</h3></div><div class="item"><b>Otros medios</b><h3>'+money(other)+'</h3></div></div>';
- html+='<h4>Movimientos del mes ('+monthPayments.length+')</h4>';
+ let html='<div class="cash-total"><small>TOTAL DEL MES</small><strong>'+money(total)+'</strong></div>';
+ html+='<div class="cash-methods">';
+ html+='<div class="cash-method"><small>EFECTIVO</small><strong>'+money(cash)+'</strong></div>';
+ html+='<div class="cash-method"><small>TRANSFERENCIAS</small><strong>'+money(transfer)+'</strong></div>';
+ html+='<div class="cash-method"><small>OTROS MEDIOS</small><strong>'+money(other)+'</strong></div>';
+ html+='</div>';
 
- if(!monthPayments.length)html+='<p class="small">No hay pagos registrados para este mes.</p>';
+ html+='<div class="cash-section"><h4>MOVIMIENTOS DEL MES ('+monthPayments.length+')</h4>';
+
+ if(!monthPayments.length)html+='<p class="cash-empty">No hay pagos registrados para este mes.</p>';
 
  monthPayments.forEach(p=>{
   const s=students.find(x=>x.id===p.student_id);
-  html+='<div class="item"><b>'+safe(s?.full_name||"Alumno")+'</b><br>'+money(p.amount)+' · '+safe(p.paid_at)+' · '+safe(p.payment_method||"Sin medio indicado")+'</div>';
+  html+='<div class="cash-movement"><b>'+safe(s?.full_name||"Alumno")+'</b><strong>'+money(p.amount)+'</strong><small>'+safe(p.paid_at)+' · '+safe(p.payment_method||"Sin medio indicado")+'</small></div>';
  });
 
- html+='<button onclick="downloadMonthlyReport(\''+month+'\')">Descargar informe mensual</button>';
-box.innerHTML=html;
- }
+ html+='</div>';
+ html+='<button class="cash-action" onclick="downloadMonthlyReport(\''+month+'\')">DESCARGAR INFORME MENSUAL</button>';
+
+ box.innerHTML=html;
+}
 
  function downloadMonthlyReport(month){
  const monthPayments=payments.filter(p=>
