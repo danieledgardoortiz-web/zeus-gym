@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#fff"/>
+<circle cx="256" cy="256" r="244" fill="#fff" stroke="#111" stroke-width="7"/>
+<circle cx="256" cy="256" r="229" fill="none" stroke="#111" stroke-width="2"/>
+<defs>
+ <path id="topArc" d="M 76,255 A 180,180 0 0 1 436,255"/>
+ <path id="bottomArc" d="M 76,257 A 180,180 0 0 0 436,257"/>
+</defs>
+<text fill="#111" font-family="Arial, sans-serif" font-size="25" letter-spacing="6">
+ <textPath href="#topArc" startOffset="50%" text-anchor="middle">PERSONALIZADO</textPath>
+</text>
+<text fill="#111" font-family="Arial, sans-serif" font-size="25" letter-spacing="6">
+ <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">MUSCULACIÓN</textPath>
+</text>
+<text x="256" y="270" text-anchor="middle" fill="#050505" font-family="Arial Black, Impact, sans-serif" font-size="104" font-weight="900" letter-spacing="-5">ZEUS</text>
+<path d="M244 126 L178 270 L235 270 L198 386 L333 225 L268 225 L307 126 Z" fill="#f5c400" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+<text x="256" y="346" text-anchor="middle" fill="#050505" font-family="Arial Black, Impact, sans-serif" font-size="58" font-weight="900" letter-spacing="4">GYM</text>
+</svg>
