@@ -1227,6 +1227,117 @@ label{color:#e8e8e8}
   width:105px;
  }
 }
+  /* ZEUS GYM - REDISEÑO DE INFORMES */
+
+#tab-informes .card:has(#paymentsList) {
+  background: #151515;
+  color: #fff;
+  border: 1px solid #393939;
+  border-left: 5px solid #f5c400;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 8px 24px #0003;
+}
+
+#tab-informes .card:has(#paymentsList) > h3 {
+  background: transparent;
+  color: #f5c400;
+  border-bottom: 2px solid #f5c400;
+  border-radius: 0;
+  padding: 8px 0 13px;
+  font-size: 21px;
+}
+
+#tab-informes .card:has(#paymentsList) > p {
+  color: #ccc;
+  font-size: 15px;
+}
+
+#tab-informes .card:has(#paymentsList) > button {
+  background: #252525;
+  color: white;
+  border: 1px solid #f5c400;
+  border-radius: 9px;
+  padding: 13px 16px;
+  margin: 6px 5px 8px 0;
+  min-height: 46px;
+  font-weight: bold;
+}
+
+#tab-informes .card:has(#paymentsList) > button:hover {
+  background: #f5c400;
+  color: #151515;
+}
+
+#tab-informes .card:has(#paymentsList) hr {
+  border: 0;
+  border-top: 1px solid #444;
+  margin: 22px 0;
+}
+
+#tab-informes #backupFile {
+  background: #252525;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 9px;
+  padding: 12px;
+}
+
+#tab-informes #paymentsList .item {
+  display: block;
+  position: relative;
+  background: #222;
+  color: #eee;
+  border: 1px solid #393939;
+  border-left: 4px solid #f5c400;
+  border-radius: 10px;
+  padding: 14px;
+  margin: 10px 0;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+#tab-informes #paymentsList .item b {
+  display: block;
+  color: #fff;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+#tab-informes #paymentsList .item .small {
+  color: #bbb;
+  font-size: 12px;
+}
+
+#tab-informes #paymentsList .item button.danger {
+  background: #252525;
+  color: #f5c400;
+  border: 1px solid #f5c400;
+  border-radius: 8px;
+  padding: 9px 16px;
+  margin-top: 8px;
+  font-weight: bold;
+}
+
+#tab-informes #paymentsList .item button.danger:hover {
+  background: #f5c400;
+  color: #151515;
+}
+
+@media(max-width:600px) {
+  #tab-informes .card:has(#paymentsList) {
+    padding: 15px;
+  }
+
+  #tab-informes .card:has(#paymentsList) > button {
+    width: 100%;
+    margin: 6px 0;
+  }
+
+  #tab-informes #paymentsList .item {
+    padding: 12px;
+  }
+}
 </style>
 </head>
 <body>
