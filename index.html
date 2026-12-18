@@ -310,6 +310,51 @@ label{color:#e8e8e8}
 @media(max-width:520px){
   #tabsMenu{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+  /* BUSCADOR PRINCIPAL ZEUS */
+#tab-inicio .card:has(#scanCode){
+  border:2px solid #f5c400;
+  border-left:7px solid #f5c400;
+  padding:28px;
+}
+
+#tab-inicio .card:has(#scanCode)>h3{
+  font-size:22px;
+  padding:17px;
+}
+
+#scanCode{
+  height:62px;
+  font-size:20px;
+  padding:16px 20px;
+  border:2px solid #f5c400;
+  background:#fff;
+  color:#151515;
+}
+
+#scanCode::placeholder{
+  color:#777;
+}
+
+#accessResult .item{
+  margin-top:18px;
+  padding:22px;
+  background:#252525;
+  border:1px solid #444;
+  border-radius:12px;
+}
+
+#accessResult .item h3{
+  color:#f5c400;
+  font-size:23px;
+}
+
+#accessResult button{
+  background:#f5c400;
+  color:#151515;
+  padding:14px 22px;
+  font-size:16px;
+  border-radius:9px;
+}
 </style>
 </head>
 <body>
