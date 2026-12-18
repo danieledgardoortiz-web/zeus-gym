@@ -1400,6 +1400,21 @@ label{color:#e8e8e8}
     padding: 14px;
   }
 }
+  /* PAGOS ANULADOS - ESTILO DIFERENCIADO */
+
+#tab-informes #paymentsList .item:has(span.small) {
+  background: #202020;
+  border-left: 5px solid #777;
+  opacity: .65;
+}
+
+#tab-informes #paymentsList .item:has(span.small) span.small {
+  color: #aaa;
+}
+
+#tab-informes #paymentsList .item:has(span.small) {
+  filter: grayscale(.6);
+}
 </style>
 </head>
 <body>
