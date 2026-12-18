@@ -1482,10 +1482,11 @@ function showStudentProfile(studentId){
 
   html+='<p><b>Código:</b> '+safe(s.code||"Sin código")+'</p>';
 
-  html+='<hr><h4>DATOS PERSONALES</h4>';
-  html+='<p><b>Teléfono:</b> '+safe(s.phone||"Sin teléfono")+'</p>';
-  html+='<p><b>Fecha de ingreso:</b> '+(s.start_date||"Sin registrar")+'</p>';
-  html+='<p><b>Días por semana:</b> '+getStudentDays(s,period)+'</p>';
+html+='<hr><h4>DATOS PERSONALES</h4>';
+html+='<p><b>Teléfono:</b> '+safe(s.phone||"Sin teléfono")+'</p>';
+html+='<p><b>DNI:</b> '+safe(s.dni||"Sin registrar")+'</p>';
+html+='<p><b>Fecha de ingreso:</b> '+(s.start_date||"Sin registrar")+'</p>';
+html+='<p><b>Días por semana:</b> '+getStudentDays(s,period)+'</p>';
 
   html+='<hr><h4>RESUMEN DE CUOTA - '+period+'</h4>';
   html+='<p><b>Cuota:</b> '+money(fee)+'</p>';
